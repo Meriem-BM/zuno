@@ -1,12 +1,6 @@
 import { chainName, defaultChainId } from "@zuno/chain/config";
 import type { AgentWallet } from "@zuno/chain/wallet";
-import {
-  buildMint,
-  listPositions,
-  liquidityForAmounts,
-  pairName,
-  PositionDetailsReadError,
-} from "@zuno/chain/uniswap";
+import { buildMint, listPositions, pairName, PositionDetailsReadError } from "@zuno/chain/uniswap";
 import type { AgentThought, ChainId, CreateStart, Plan } from "@zuno/core";
 import { newPreparedActionId } from "@zuno/core";
 import { runDebateCreate } from "@zuno/strategy/agents";
@@ -229,38 +223,6 @@ async function produceCreate(
   return attachTranscript(result.plan, result.transcript);
 }
 
-function scaleYieldToUserShare(
-  plan: Plan,
-  pool: {
-    liquidity: string;
-    currentTick: number;
-    token0: { decimals: number };
-    token1: { decimals: number };
-  },
-): number {
-  const poolYieldUsd = plan.recommended.expectedYield24hUsd ?? 0;
-  if (poolYieldUsd <= 0) return 0;
-  let poolL: bigint;
-  try {
-    poolL = BigInt(pool.liquidity || "0");
-  } catch {
-    poolL = 0n;
-  }
-  const userL = liquidityForAmounts(
-    plan.recommended.deploy0,
-    plan.recommended.deploy1,
-    pool.currentTick,
-    plan.recommended.tickLower,
-    plan.recommended.tickUpper,
-    pool.token0.decimals,
-    pool.token1.decimals,
-  );
-  if (userL <= 0n || poolL <= 0n) return 0;
-  const totalL = userL + poolL;
-  const ratio = Number((userL * 1_000_000n) / totalL) / 1_000_000;
-  return poolYieldUsd * ratio;
-}
-
 export function describeMintAmounts(summary: CreatePositionPreparedActionSummary): string {
   const human0 = formatAmount(summary.amount0, summary.pool.token0.decimals);
   const human1 = formatAmount(summary.amount1, summary.pool.token1.decimals);
@@ -292,7 +254,6 @@ function buildCreateSummary(
     : priceCurrent < plan.recommended.priceLower
       ? "parked above current  (activates when price rises into range)"
       : "parked below current  (activates when price falls into range)";
-  const userYield24hUsd = scaleYieldToUserShare(plan, pool);
   return {
     kind: "create_position",
     chainId,
@@ -313,7 +274,7 @@ function buildCreateSummary(
     rangeStatus,
     amount0: plan.recommended.deploy0,
     amount1: plan.recommended.deploy1,
-    expectedYield24hUsd: userYield24hUsd,
+    expectedYield24hUsd: plan.recommended.expectedYield24hUsd ?? 0,
     prepAction: plan.recommended.prepAction,
     goalSummary,
     poolReason: plan.recommended.rationale,

@@ -130,7 +130,7 @@ Responsible for:
 - reading the LP position and pool state from chain
 - loading realized volatility (CoinGecko, fallback deterministic seed)
 - reading gas via `eth_gasPrice` for the position's chain
-- estimating 24h fee yield from `liquidity × feeTier × in_range_share`
+- estimating 24h fee yield from `feeRate × your own liquidity × 24h price travel`
 - classifying the regime: `ranging`, `trending`, `volatile`, `stressed`
 - writing a one-paragraph regime summary in plain English
 - emitting `context_observed` to Strategist

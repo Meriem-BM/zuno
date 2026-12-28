@@ -121,6 +121,7 @@ function deterministicArbiter(
   scored.sort((a, b) => b.score - a.score || b.buffer - a.buffer);
 
   const winner = scored[0]!;
+  const reason = judgments.find((j) => j.index === winner.index)?.reason;
   const verdict: RiskNote["verdict"] =
     winner.score >= 3 ? "approve" : winner.score < 0 ? "reject" : "approve_with_caution";
   const confidence =
@@ -128,7 +129,7 @@ function deterministicArbiter(
 
   return {
     chosenIndex: winner.index,
-    rationale: `deterministic tiebreak: candidate [${winner.index}] best score (${winner.score}) and 2× buffer ${formatHours(winner.buffer)}h under ${riskProfile} profile.`,
+    rationale: `deterministic tiebreak: candidate [${winner.index}] best score (${winner.score}) and 2× buffer ${formatHours(winner.buffer)}h under ${riskProfile} profile.${winner.score < 3 ? ` It did not clear every check: ${reason}.` : ""}`,
     verdict,
     confidence,
   };

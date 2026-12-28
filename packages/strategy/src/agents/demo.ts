@@ -49,7 +49,6 @@ const demoMarket: MarketReader = {
     realizedVolBps: 180,
     tickTravel24h: 750,
     gasGwei: 0.05,
-    feeYield24hUsd: 0,
     source: "sample",
   }),
   gas: async (chainId) => ({ chainId, gwei: 0.05, source: "sample" }),

@@ -29,7 +29,7 @@ In both cases:
 1. Reads chain state through viem.
 2. Loads realized volatility (CoinGecko, fallback deterministic seed).
 3. Reads gas via `eth_gasPrice` for the chain.
-4. Estimates 24h fee yield from `liquidity × feeTier × in_range_share`.
+4. Estimates 24h fee yield from `feeRate × your own liquidity × 24h price travel`.
 5. Classifies regime: `ranging`, `trending`, `volatile`, or `stressed`.
 6. Asks GPT to summarize *why* the regime is what it is, in plain English.
 7. Forwards `context_observed` to Strategist (`MarketContext` for

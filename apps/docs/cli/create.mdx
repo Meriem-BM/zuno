@@ -66,11 +66,11 @@ Exposure preference:
 > create a position with 0.05 ETH passively on sepolia
 
   ◇ scout       2 live pools surveyed · gas 1.40gwei · regime ranging
-  ◇ scout       WETH/USDC 0.05%  vol 110bps  yield ~$0.42/d  ranging
-  ◇ scout       WETH/USDC 0.30%  vol 110bps  yield ~$0.28/d  ranging
+  ◇ scout       WETH/USDC 0.05%  vol 110bps  your fees ~$0.42/d  ranging
+  ◇ scout       WETH/USDC 0.30%  vol 110bps  your fees ~$0.28/d  ranging
   ◇ strategist  3 candidates · passive lean wider · prefer 0.30% deeper liquidity
-  ◇ strategist  [0] WETH/USDC 0.30%  ±12%  buffer 60h  yield ~$0.28/d
-  ◇ strategist  [1] WETH/USDC 0.05%  ±8%   buffer 32h  yield ~$0.42/d
+  ◇ strategist  [0] WETH/USDC 0.30%  ±12%  buffer 60h  your fees ~$0.28/d
+  ◇ strategist  [1] WETH/USDC 0.05%  ±8%   buffer 32h  your fees ~$0.42/d
   ◇ critic      reject [1]: 32h base buffer, OK; 2× buffer 16h < 18h passive floor
   ◇ critic      accept [0]: 60h buffer, gas/yield 0.4x, survives 2× vol
   ────────────────────────────────────────────────────────
@@ -111,6 +111,11 @@ The Critic's veto thresholds are keyed to your risk profile:
 | conservative | 36h | 1.2× | largest 2× vol buffer |
 | balanced | 24h | 1.6× | best buffer × yield |
 | aggressive | 14h | 2.4× | highest yield non-vetoed |
+
+Gas/yield is the number of days of your own position's estimated fees it takes
+to pay for the gas. The same gas price can pass for a large position and fail
+for a small one. The estimate is cautious: it counts one pass over the last
+24 hours of price travel, so a pool that trades back and forth earns more.
 
 Override per session with `ZUNO_RISK_PROFILE=conservative|balanced|aggressive`.
 

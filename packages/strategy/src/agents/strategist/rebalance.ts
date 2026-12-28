@@ -6,7 +6,7 @@ import { runAgent, agentsAvailable } from "../shared/llm.js";
 import { MAX_CENTER_OFFSET_TICKS } from "../shared/lib/constants.js";
 import { formatHours } from "../shared/lib/format.js";
 import { stressProfile } from "../shared/lib/stress.js";
-import { estimate24hFeeYield } from "../shared/lib/yield.js";
+import { estimateCandidateFees } from "../shared/lib/yield.js";
 import type { ThoughtChannel } from "../shared/transcript.js";
 import {
   STRATEGIST_SYSTEM,
@@ -93,14 +93,14 @@ export async function runStrategist({
       snapshot: context.snapshot,
       tickTravel24h: context.tickTravel24h,
     });
-    const yieldEst = estimate24hFeeYield({
-      candidate: c,
-      pool: context.snapshot.position.pool,
-      tickTravel24h: context.tickTravel24h,
-    });
+    const yieldEst = estimateCandidateFees(
+      c,
+      context.snapshot.position.pool,
+      context.tickTravel24h,
+    );
     await channel.emit({
       role: "strategist",
-      text: `${c.kind} [${c.priceLower.toFixed(4)} to ${c.priceUpper.toFixed(4)}]  buffer ${formatHours(profile.base)}h  2× ${formatHours(profile.double)}h  pool fees ~$${yieldEst.feeYield24hUsd.toFixed(2)}/d`,
+      text: `${c.kind} [${c.priceLower.toFixed(4)} to ${c.priceUpper.toFixed(4)}]  buffer ${formatHours(profile.base)}h  2× ${formatHours(profile.double)}h  your fees ~$${yieldEst.feeYield24hUsd.toFixed(2)}/d`,
       tag: "candidate",
     });
   }

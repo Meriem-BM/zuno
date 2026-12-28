@@ -172,7 +172,7 @@ Without `OPENAI_API_KEY`, or with `ZUNO_DETERMINISTIC=true`, built-in rules repl
 - Swaps, token approvals, and new positions expire after 5 to 10 minutes, and only the wallet they were prepared for can sign them.
 - Calldata is built from deterministic math. The LLM never produces ticks, amounts, or transactions.
 
-Zuno has not been audited. Use a testnet, or an amount you can afford to lose. Yield figures are rough estimates of fees for the whole pool, and the gas check compares against them, so it is lenient for small positions.
+Zuno has not been audited. Use a testnet, or an amount you can afford to lose. The gas check compares the cost of gas with the fees your own position is likely to earn. That fee figure is a cautious estimate from the last 24 hours of price movement, not a forecast.
 
 ## Sign-in
 

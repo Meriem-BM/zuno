@@ -79,12 +79,17 @@ tiebreak:
 | `balanced`     | 24h             | 1.6x          | best buffer × yield balance               |
 | `aggressive`   | 14h             | 2.4x          | highest yield among non-vetoed candidates |
 
+Gas/yield is the number of days of your own position's estimated fees it takes
+to pay for the gas. The same gas price can pass for a large position and fail
+for a small one. The estimate is cautious: it counts one pass over the last
+24 hours of price travel, so a pool that trades back and forth earns more.
+
 ## Confidence labels
 
 | label                  | meaning                                                  |
 | ---------------------- | -------------------------------------------------------- |
 | `approve`              | converged with strong buffer                             |
-| `approve_with_caution` | converged but buffer is tight, or arbiter broke deadlock |
+| `approve_with_caution` | buffer is tight, gas is high for the position, or arbiter broke deadlock |
 | `reject`               | every candidate failed stress at the active risk profile |
 
 ## Replaying the debate

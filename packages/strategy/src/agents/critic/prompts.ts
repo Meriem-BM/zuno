@@ -10,7 +10,7 @@ Your job:
     base buffer hours (current vol)
     2× vol buffer
     3× vol buffer
-    gas/yield ratio (rebalance cost / 24h fee yield estimate)
+    gas/yield ratio (gas cost / this position's own estimated 24h fees)
 - Give every candidate one of: accept, revise, veto.
 - "veto" is the strong move - only when the numbers genuinely fail.
 - "revise" is the productive move - say what to change ("widen width 30%", "wait for gas under 20gwei").

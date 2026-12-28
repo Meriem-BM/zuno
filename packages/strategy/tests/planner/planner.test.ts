@@ -42,7 +42,6 @@ describe("planner - risk context drives the veto", () => {
       realizedVolBps: 380,
       tickTravel24h: 1200,
       gasGwei: 35,
-      feeYield24hUsd: 5.4,
       source: "test:hostile",
     };
     const result = critiqueWithContext(snapshot, candidates, hostileVol);
@@ -58,13 +57,16 @@ describe("planner - risk context drives the veto", () => {
     const calmVol: RiskContext = {
       realizedVolBps: 120,
       tickTravel24h: 80,
-      gasGwei: 0.05,
-      feeYield24hUsd: 8,
+      gasGwei: 0.01,
       source: "test:calm",
     };
     const result = critiqueWithContext(snapshot, candidates, calmVol);
     assert.equal(result.risk.verdict, "approve");
     assert.ok(result.risk.confidence >= 0.85, `expected ≥0.85 got ${result.risk.confidence}`);
+
+    // Same calm market, but this ~$1,000 position now needs 1.7 days to repay the gas.
+    const pricierGas = critiqueWithContext(snapshot, candidates, { ...calmVol, gasGwei: 0.05 });
+    assert.equal(pricierGas.risk.verdict, "approve_with_caution");
   });
 
   it("risk reasons include the regime numbers it consulted", async () => {

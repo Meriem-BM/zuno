@@ -12,6 +12,7 @@ import type {
 } from "@zuno/core";
 import { newPlanId } from "@zuno/core";
 import { ZERO_ADDRESS } from "@zuno/chain/uniswap";
+import { toPlanCandidate } from "../shared/plan-candidate.js";
 import type { ThoughtChannel } from "../shared/transcript.js";
 
 export interface ArbiterCreateInput {
@@ -103,6 +104,7 @@ function deterministicCreateArbiter(
   });
   scored.sort((a, b) => b.score - a.score || b.buffer - a.buffer);
   const winner = scored[0]!;
+  const reason = judgments.find((j) => j.index === winner.index)?.reason;
   const verdict: RiskNote["verdict"] =
     winner.score >= 3 ? "approve" : winner.score < 0 ? "reject" : "approve_with_caution";
   const confidence =
@@ -113,30 +115,8 @@ function deterministicCreateArbiter(
       ? `Cleared the ${riskProfile} stress floor with a ${buffer}h volatility buffer.`
       : winner.score < 0
         ? `All candidates failed the ${riskProfile} stress floor; closest had a ${buffer}h buffer.`
-        : `Best of ${judgments.length} candidates: ${buffer}h volatility buffer under ${riskProfile} profile. No candidate fully cleared the Critic floor; Arbiter tiebreak.`;
+        : `Best of ${judgments.length} candidates: ${buffer}h volatility buffer under ${riskProfile} profile. It did not clear every check: ${reason}.`;
   return { chosenIndex: winner.index, rationale, verdict, confidence };
-}
-
-function toPlanCandidate(c: CreateCandidate): PlanCandidate {
-  return {
-    kind: "hold",
-    tickLower: c.tickLower,
-    tickUpper: c.tickUpper,
-    priceLower: c.priceLower,
-    priceUpper: c.priceUpper,
-    deploy0: c.amount0,
-    deploy1: c.amount1,
-    residual0: "0",
-    residual1: "0",
-    required0: c.amount0,
-    required1: c.amount1,
-    shortfall0: "0",
-    shortfall1: "0",
-    slippageBps: 50,
-    prepAction: c.prepAction,
-    rationale: c.rationale,
-    expectedYield24hUsd: c.expectedYield24hUsd,
-  };
 }
 
 function createCandidateSnapshot(

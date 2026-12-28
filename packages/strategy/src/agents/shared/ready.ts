@@ -5,7 +5,6 @@ import type {
   CreateProposal,
   Critique,
   Plan,
-  PlanCandidate,
   PlanReady,
   Pool,
   PositionSnapshot,
@@ -16,6 +15,7 @@ import type {
 import { newPlanId } from "@zuno/core";
 import { ZERO_ADDRESS } from "@zuno/chain/uniswap";
 import { BUFFER_FLOOR_HOURS } from "./lib/constants.js";
+import { toPlanCandidate } from "./plan-candidate.js";
 
 // Turns an accepted critique into the final plan. Shared by the AXL critic
 // process and the in-process orchestrator so both produce the same plan.
@@ -107,41 +107,7 @@ export function createReady({
   const buffer = accepted.stressBufferHours ?? 0;
   const { verdict, confidence } = rateBuffer(buffer);
 
-  const planCandidate: PlanCandidate = {
-    kind: "hold",
-    tickLower: recommended.tickLower,
-    tickUpper: recommended.tickUpper,
-    priceLower: recommended.priceLower,
-    priceUpper: recommended.priceUpper,
-    deploy0: recommended.amount0,
-    deploy1: recommended.amount1,
-    residual0: "0",
-    residual1: "0",
-    required0: recommended.amount0,
-    required1: recommended.amount1,
-    shortfall0: "0",
-    shortfall1: "0",
-    slippageBps: 50,
-    prepAction: recommended.prepAction,
-    rationale: recommended.rationale,
-  };
-  const rejected = proposal.candidates
-    .filter((_, i) => i !== accepted.index)
-    .map(
-      (c) =>
-        ({
-          kind: "hold" as const,
-          tickLower: c.tickLower,
-          tickUpper: c.tickUpper,
-          priceLower: c.priceLower,
-          priceUpper: c.priceUpper,
-          deploy0: c.amount0,
-          deploy1: c.amount1,
-          residual0: "0",
-          residual1: "0",
-          rationale: c.rationale,
-        }) as PlanCandidate,
-    )[0];
+  const rejected = proposal.candidates.find((_, i) => i !== accepted.index);
 
   const plan: Plan = {
     id: newPlanId(),
@@ -149,8 +115,8 @@ export function createReady({
     positionId: `create:${pool.token0.symbol}/${pool.token1.symbol}@${pool.feeTier}`,
     createdAt: Date.now(),
     snapshot: createSnapshot(pool, recommended),
-    recommended: planCandidate,
-    rejected,
+    recommended: toPlanCandidate(recommended),
+    rejected: rejected && toPlanCandidate(rejected),
     rejectReason: losingJudgment?.reason,
     risk: {
       verdict,

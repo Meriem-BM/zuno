@@ -4,7 +4,6 @@ export interface RiskContext {
   realizedVolBps: number;
   tickTravel24h: number;
   gasGwei: number;
-  feeYield24hUsd: number;
   source: string;
 }
 
@@ -17,14 +16,10 @@ export function defaultRiskContext(snapshot: PositionSnapshot): RiskContext {
     Math.round((realizedVolBps / 100) * pool.tickSpacing * 2.4),
   );
   const gasGwei = gasEstimateGwei(pool.chainId, seed);
-  const liquidityScale =
-    pool.liquidity.length > 18 ? Number(pool.liquidity.slice(0, pool.liquidity.length - 12)) : 1;
-  const feeYield24hUsd = Math.max(0.5, (liquidityScale * pool.feeTier) / 10_000 / 365);
   return {
     realizedVolBps,
     tickTravel24h,
     gasGwei,
-    feeYield24hUsd,
     source: "deterministic-snapshot",
   };
 }
