@@ -14,9 +14,6 @@ importers:
       '@types/node':
         specifier: ^22.0.0
         version: 22.19.17
-      concurrently:
-        specifier: ^9.0.0
-        version: 9.2.1
       eslint:
         specifier: ^9.39.4
         version: 9.39.4(jiti@2.6.1)
@@ -35,9 +32,6 @@ importers:
       prettier:
         specifier: ^3.8.3
         version: 3.8.3
-      tsx:
-        specifier: ^4.19.0
-        version: 4.21.0
       turbo:
         specifier: ^2.3.0
         version: 2.9.6
@@ -107,7 +101,7 @@ importers:
         version: 1.19.14(hono@4.12.16)
       '@turnkey/sdk-server':
         specifier: ^5.3.0
-        version: 5.3.0(typescript@5.9.3)(zod@3.25.76)
+        version: 5.3.0(typescript@5.9.3)(zod@4.3.6)
       hono:
         specifier: ^4.6.0
         version: 4.12.16
@@ -195,6 +189,9 @@ importers:
       '@zuno/core':
         specifier: workspace:*
         version: link:../core
+      viem:
+        specifier: ^2.48.4
+        version: 2.48.4(typescript@5.9.3)(zod@4.3.6)
     devDependencies:
       tsx:
         specifier: ^4.19.0
@@ -2896,11 +2893,6 @@ packages:
   concat-map@0.0.1:
     resolution: {integrity: sha512-/Srv4dswyQNBfohGpz9o6Yb3Gz3SrUDqBH5rTuhGR7ahtlbYKnVxw2bCFMRljaA7EXHaXZ8wsHdodFvbkhKmqg==}
 
-  concurrently@9.2.1:
-    resolution: {integrity: sha512-fsfrO0MxV64Znoy8/l1vVIjjHa29SZyyqPgQBwhiDcaW8wJc2W3XWVOGx4M3oJBnv/zdUZIIp1gDeS98GzP8Ng==}
-    engines: {node: '>=18'}
-    hasBin: true
-
   content-disposition@0.5.4:
     resolution: {integrity: sha512-FveZTNuGw04cxlAiWbzi6zTAL/lhehaWbTtgluJh4/E95DqMwTmha3KZN1aAWA8cFIhHzMZUvLevkw5Rqk+tSQ==}
     engines: {node: '>= 0.6'}
@@ -5415,10 +5407,6 @@ packages:
     resolution: {integrity: sha512-7++dFhtcx3353uBaq8DDR4NuxBetBzC7ZQOhmTQInHEd6bSrXdiEyzCvG07Z44UYdLShWUyXt5M/yhz8ekcb1A==}
     engines: {node: '>=8'}
 
-  shell-quote@1.8.3:
-    resolution: {integrity: sha512-ObmnIF4hXNg1BqhnHmgbDETF8dLPCggZWBjkQfhZpbszZnYur5DUljTcCHii5LC3J5E0yeO/1LIMyH+UvHQgyw==}
-    engines: {node: '>= 0.4'}
-
   shiki@3.23.0:
     resolution: {integrity: sha512-55Dj73uq9ZXL5zyeRPzHQsK7Nbyt6Y10k5s7OjuFZGMhpp4r/rsLBH0o/0fstIzX1Lep9VxefWljK/SKCzygIA==}
 
@@ -5617,10 +5605,6 @@ packages:
     resolution: {integrity: sha512-qpCAvRl9stuOHveKsn7HncJRvv501qIacKzQlO/+Lwxc9+0q2wLyv4Dfvt80/DPn2pqOBsJdDiogXGR9+OvwRw==}
     engines: {node: '>=8'}
 
-  supports-color@8.1.1:
-    resolution: {integrity: sha512-MpUEN2OodtUzxvKQl72cUF7RQ5EiHsGvSsVG0ia9c5RbWGL2CI4C7EpPS8UTBIplnlzZiNuV56w+FuNxy3ty2Q==}
-    engines: {node: '>=10'}
-
   supports-preserve-symlinks-flag@1.0.0:
     resolution: {integrity: sha512-ot0WnXS9fgdkgIcePe6RHNk1WA8+muPa6cSjeR3V8K27q9BB1rTE3R1p7Hv0z1ZyAc8s6Vvv8DIyWf681MAt0w==}
     engines: {node: '>= 0.4'}
@@ -5697,10 +5681,6 @@ packages:
 
   tr46@0.0.3:
     resolution: {integrity: sha512-N3WMsuqV66lT30CrXNbEjx4GEwlow3v6rr4mCcv6prnfwhS01rkgyFdjPNBYd9br7LpXV1+Emh01fHnq2Gdgrw==}
-
-  tree-kill@1.2.2:
-    resolution: {integrity: sha512-L0Orpi8qGpRG//Nd+H90vFB+3iHnue1zSSGmNOOCh1GLJ7rUKVwV2HvijphGQS2UmhUZewS9VgvxYIdgr+fG1A==}
-    hasBin: true
 
   trim-lines@3.0.1:
     resolution: {integrity: sha512-kRj8B+YHZCc9kQYdWfJB2/oUl9rA99qbowYYBtr4ui4mZyAQ2JpvVBd/6U2YloATfqBhBTSMhTpgBHtU0Mf3Rg==}
@@ -8198,21 +8178,6 @@ snapshots:
     transitivePeerDependencies:
       - encoding
 
-  '@turnkey/sdk-server@5.3.0(typescript@5.9.3)(zod@3.25.76)':
-    dependencies:
-      '@turnkey/api-key-stamper': 0.6.5
-      '@turnkey/http': 3.18.1
-      '@turnkey/sdk-types': 0.14.0
-      '@turnkey/wallet-stamper': 1.1.16(typescript@5.9.3)(zod@3.25.76)
-      buffer: 6.0.3
-      cross-fetch: 3.2.0
-    transitivePeerDependencies:
-      - bufferutil
-      - encoding
-      - typescript
-      - utf-8-validate
-      - zod
-
   '@turnkey/sdk-server@5.3.0(typescript@5.9.3)(zod@4.3.6)':
     dependencies:
       '@turnkey/api-key-stamper': 0.6.5
@@ -8229,18 +8194,6 @@ snapshots:
       - zod
 
   '@turnkey/sdk-types@0.14.0': {}
-
-  '@turnkey/wallet-stamper@1.1.16(typescript@5.9.3)(zod@3.25.76)':
-    dependencies:
-      '@turnkey/crypto': 2.8.14
-      '@turnkey/encoding': 0.6.0
-    optionalDependencies:
-      viem: 2.48.4(typescript@5.9.3)(zod@3.25.76)
-    transitivePeerDependencies:
-      - bufferutil
-      - typescript
-      - utf-8-validate
-      - zod
 
   '@turnkey/wallet-stamper@1.1.16(typescript@5.9.3)(zod@4.3.6)':
     dependencies:
@@ -9052,15 +9005,6 @@ snapshots:
   commander@8.3.0: {}
 
   concat-map@0.0.1: {}
-
-  concurrently@9.2.1:
-    dependencies:
-      chalk: 4.1.2
-      rxjs: 7.8.2
-      shell-quote: 1.8.3
-      supports-color: 8.1.1
-      tree-kill: 1.2.2
-      yargs: 17.7.2
 
   content-disposition@0.5.4:
     dependencies:
@@ -12534,8 +12478,6 @@ snapshots:
 
   shebang-regex@3.0.0: {}
 
-  shell-quote@1.8.3: {}
-
   shiki@3.23.0:
     dependencies:
       '@shikijs/core': 3.23.0
@@ -12805,10 +12747,6 @@ snapshots:
     dependencies:
       has-flag: 4.0.0
 
-  supports-color@8.1.1:
-    dependencies:
-      has-flag: 4.0.0
-
   supports-preserve-symlinks-flag@1.0.0: {}
 
   tagged-tag@1.0.0: {}
@@ -12958,8 +12896,6 @@ snapshots:
   toidentifier@1.0.1: {}
 
   tr46@0.0.3: {}
-
-  tree-kill@1.2.2: {}
 
   trim-lines@3.0.1: {}
 

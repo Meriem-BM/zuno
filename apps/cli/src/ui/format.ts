@@ -21,7 +21,7 @@ import type {
 } from "@zuno/runtime";
 import type { Field } from "@zuno/terminal";
 
-export function shortAddr(address: string): string {
+function shortAddr(address: string): string {
   return `${address.slice(0, 6)}…${address.slice(-4)}`;
 }
 
@@ -52,7 +52,7 @@ const PLAUSIBLE_YIELD_MAX_USD_24H = 100_000;
 function formatYield(yieldUsd: number): string | null {
   if (!Number.isFinite(yieldUsd) || yieldUsd <= 0) return null;
   if (yieldUsd > PLAUSIBLE_YIELD_MAX_USD_24H) {
-    return "(estimate suppressed — testnet liquidity is out of formula range)";
+    return "(estimate suppressed: testnet liquidity is out of formula range)";
   }
   return `~$${yieldUsd.toFixed(2)} / 24h (estimate)`;
 }
@@ -287,7 +287,7 @@ export function formatResultData(result: ToolExecutionResult): Field[] {
           { key: "action", value: d.planId },
           {
             key: "minted",
-            value: `${d.pair} ${(d.feeTier / 10_000).toFixed(2)}%  range ${d.newRange.priceLower.toFixed(4)}–${d.newRange.priceUpper.toFixed(4)}`,
+            value: `${d.pair} ${(d.feeTier / 10_000).toFixed(2)}%  range ${d.newRange.priceLower.toFixed(4)} to ${d.newRange.priceUpper.toFixed(4)}`,
           },
           { key: "approval", value: d.approvalState },
           { key: "execution", value: d.executionState },

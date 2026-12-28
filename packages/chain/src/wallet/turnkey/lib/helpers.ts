@@ -30,7 +30,7 @@ export function parentClient(env: TurnkeyEnv): Turnkey {
   });
 }
 
-export function requireEnv(env: TurnkeyEnv, key: string): string {
+function requireEnv(env: TurnkeyEnv, key: string): string {
   const value = env[key]?.trim();
   if (!value) throw new Error(`Missing ${key}; configure parent Turnkey credentials in .env.`);
   return value;
@@ -50,10 +50,6 @@ export function publicClient(chainId: ChainId): ReturnType<typeof createPublicCl
     chain: viemChainFor(chainId),
     transport: http(config.rpcUrl),
   }) as ReturnType<typeof createPublicClient>;
-}
-
-export function caip2For(chainId: ChainId): string {
-  return `eip155:${chainId}`;
 }
 
 export async function postProxy<T>(

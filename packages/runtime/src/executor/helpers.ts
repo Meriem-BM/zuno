@@ -9,6 +9,12 @@ import type {
   ToolExecutionResult,
 } from "../contracts/types.js";
 
+// An approval covers one action and one submission attempt.
+const CLEARED_APPROVAL = {
+  approvedActionId: null,
+  approvalState: "idle",
+} as const satisfies Partial<SessionState>;
+
 export function applySessionUpdate(
   intent: Intent,
   result: ToolExecutionResult,
@@ -31,12 +37,14 @@ export function applySessionUpdate(
   if (result.tool === "recommendRebalance" && isRecommendRebalanceData(result.data)) {
     patch.lastPlanId = result.data.planId;
     patch.lastActionId = result.data.planId;
-    patch.approvalState = "idle";
+    Object.assign(patch, CLEARED_APPROVAL);
     patch.executionState = "drafted";
   }
 
   if (hasPreparedAction(result.data)) {
     patch.lastActionId = result.data.preparedAction.id;
+    Object.assign(patch, CLEARED_APPROVAL);
+    patch.executionState = "drafted";
   }
 
   if (result.tool === "simulatePlan") {
@@ -45,8 +53,10 @@ export function applySessionUpdate(
 
   if (result.tool === "approvePlan" && isApprovePlanData(result.data)) {
     patch.lastPlanId = result.data.planId;
+    patch.lastActionId = result.data.planId;
     if (isPositionTokenId(result.data.positionId)) patch.lastPositionId = result.data.positionId;
     patch.agentWalletAddress = result.data.agentWalletAddress;
+    patch.approvedActionId = result.data.planId;
     patch.approvalState = result.data.approvalState;
     patch.executionState = result.data.executionState;
   }
@@ -55,7 +65,7 @@ export function applySessionUpdate(
     patch.lastPlanId = result.data.planId;
     if (isPositionTokenId(result.data.positionId)) patch.lastPositionId = result.data.positionId;
     patch.agentWalletAddress = result.data.agentWalletAddress;
-    patch.approvalState = result.data.approvalState;
+    Object.assign(patch, CLEARED_APPROVAL);
     patch.executionState = result.data.executionState;
   }
 
@@ -69,6 +79,8 @@ export function applySessionUpdate(
 export function applyNonSuccessSessionUpdate(intent: Intent, session: SessionState): SessionState {
   const patch: Partial<SessionState> = { lastIntent: intent.intent };
   if (intent.intent === "apply_plan" && session.approvalState === "approved") {
+    // A failed attempt may still have reached the network, so never retry on the old approval.
+    Object.assign(patch, CLEARED_APPROVAL);
     patch.executionState = "failed";
   }
   return { ...session, ...patch };

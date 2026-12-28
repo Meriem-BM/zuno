@@ -6,9 +6,8 @@ import type { Address, ChainId, Hex, Plan } from "@zuno/core";
 import type { ExecutionTransaction } from "./types.js";
 import { applySlippage, parseLiquidity, slippageBps } from "./utils.js";
 
-export const POSITION_MANAGER_BY_CHAIN: Partial<Record<ChainId, Address>> = UNISWAP_POSITION_MANAGER as Partial<
-  Record<ChainId, Address>
->;
+export const POSITION_MANAGER_BY_CHAIN: Partial<Record<ChainId, Address>> =
+  UNISWAP_POSITION_MANAGER as Partial<Record<ChainId, Address>>;
 
 export function buildExecutionTransaction(
   plan: Plan,

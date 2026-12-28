@@ -9,7 +9,7 @@ import {
 } from "@zuno/chain/uniswap";
 import type { AgentThought, ChainId, CreateStart, Plan } from "@zuno/core";
 import { newPreparedActionId } from "@zuno/core";
-import { agentsAvailable, runDebateCreate } from "@zuno/strategy/agents";
+import { runDebateCreate } from "@zuno/strategy/agents";
 import type {
   CreatePositionPreparedActionSummary,
   NeedsConfirmationData,
@@ -189,18 +189,14 @@ const createPosition: ToolDefinition = {
         ],
         expiresAt: Date.now() + 5 * 60 * 1000,
       };
-      try {
-        await preparedActionStore(ctx).save({
-          ...preparedAction,
-          state: "pending_review",
-          createdAt: Date.now(),
-          ownerAddress: target.address,
-          chainId: target.chainId,
-          notes: summary.notes,
-        });
-      } catch {
-        // Optional in tests.
-      }
+      await preparedActionStore(ctx).save({
+        ...preparedAction,
+        state: "pending_review",
+        createdAt: Date.now(),
+        ownerAddress: target.address,
+        chainId: target.chainId,
+        notes: summary.notes,
+      });
       const mintAmounts = describeMintAmounts(summary);
       const data: NeedsConfirmationData<CreatePositionPreparedActionSummary> = {
         preparedAction,
@@ -229,13 +225,8 @@ async function produceCreate(
     onAgentThought,
   });
   if (meshPlan) return meshPlan;
-  if (agentsAvailable() || process.env.ZUNO_DETERMINISTIC === "true") {
-    const result = await runDebateCreate({ start, chainId, onThought: onAgentThought });
-    return attachTranscript(result.plan, result.ready.transcript);
-  }
-  throw new Error(
-    "create flow requires either a running AXL mesh or OPENAI_API_KEY for the in-process debate",
-  );
+  const result = await runDebateCreate({ start, chainId, onThought: onAgentThought });
+  return attachTranscript(result.plan, result.transcript);
 }
 
 function scaleYieldToUserShare(

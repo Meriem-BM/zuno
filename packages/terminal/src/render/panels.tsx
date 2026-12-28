@@ -14,7 +14,9 @@ const KEY_WIDTH = 12;
 export function Row({ field }: { field: Field }): React.ReactElement {
   return (
     <Box>
-      <Text color={palette.muted}>{`  ${field.key.padEnd(KEY_WIDTH)}`}</Text>
+      <Box flexShrink={0}>
+        <Text color={palette.muted}>{`  ${field.key.padEnd(KEY_WIDTH)}`}</Text>
+      </Box>
       <Text color={palette.fg}>{field.value}</Text>
     </Box>
   );

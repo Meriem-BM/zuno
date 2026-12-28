@@ -4,12 +4,7 @@ import { mkdir, readFile, rename, writeFile } from "node:fs/promises";
 import type { Address, ChainId, Pool, Token } from "@zuno/core";
 import { chainConfig } from "@zuno/chain/config";
 import { TOKEN_WHITELIST } from "@zuno/chain/tokens";
-import {
-  buildPoolKey,
-  poolIdFor,
-  publicClient,
-  STATE_VIEW_ABI,
-} from "@zuno/chain/uniswap";
+import { buildPoolKey, poolIdFor, publicClient, STATE_VIEW_ABI } from "@zuno/chain/uniswap";
 import { tickToPrice } from "@zuno/chain/uniswap";
 
 // Real, dynamic pool discovery for v4.
@@ -178,11 +173,7 @@ async function readChain(chainId: ChainId): Promise<PoolEntry[]> {
       currentTick: Number(currentTick),
       sqrtPriceX96: sqrtPriceX96.toString(),
       liquidity: probe.liquidity.toString(),
-      price: tickToPrice(
-        Number(currentTick),
-        candidate.token0.decimals,
-        candidate.token1.decimals,
-      ),
+      price: tickToPrice(Number(currentTick), candidate.token0.decimals, candidate.token1.decimals),
     };
     entries.push({
       poolManager: cfg.poolManager,

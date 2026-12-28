@@ -107,7 +107,7 @@ function scoreCreateCandidates(proposal: CreateProposal): CreateCandidateMetrics
     const pool = surveyed.pool;
     const synthetic = createSyntheticSnapshot(pool, candidate);
     const stress = stressProfile({
-      candidate: legacyShape(candidate),
+      candidate: toPlanCandidate(candidate),
       snapshot: synthetic,
       tickTravel24h: surveyed.tickTravel24h,
     });
@@ -154,7 +154,8 @@ function deterministicCreateCritique(
           m.stress.base < minBuffer
             ? `base buffer ${formatHours(m.stress.base)}h < ${minBuffer}h floor`
             : `gas/yield ${formatRatio(m.gasYield)}x > ${maxGasYield}x ceiling`,
-        suggestion: m.gasYield > maxGasYield ? "tighten width or wait for lower gas" : "widen 30-60%",
+        suggestion:
+          m.gasYield > maxGasYield ? "tighten width or wait for lower gas" : "widen 30-60%",
         stressBufferHours: m.stress.double,
       };
     }
@@ -188,8 +189,7 @@ function createSyntheticSnapshot(pool: Pool, candidate: CreateCandidate): Positi
   return {
     takenAt: Date.now(),
     range: {
-      inRange:
-        pool.currentTick >= candidate.tickLower && pool.currentTick <= candidate.tickUpper,
+      inRange: pool.currentTick >= candidate.tickLower && pool.currentTick <= candidate.tickUpper,
       distanceFromBoundary: Math.min(
         pool.currentTick - candidate.tickLower,
         candidate.tickUpper - pool.currentTick,
@@ -214,7 +214,7 @@ function createSyntheticSnapshot(pool: Pool, candidate: CreateCandidate): Positi
   };
 }
 
-function legacyShape(c: CreateCandidate): PlanCandidate {
+function toPlanCandidate(c: CreateCandidate): PlanCandidate {
   return {
     kind: "hold",
     tickLower: c.tickLower,

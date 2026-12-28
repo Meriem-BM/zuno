@@ -30,8 +30,7 @@ export function environmentNotices(): EnvironmentNotice[] {
   if (!hasLlmKey && !deterministic) {
     notices.push({
       key: "llm",
-      message:
-        "Set OPENAI_API_KEY for agent debate; rebalance can fall back, create needs LLM or ZUNO_DETERMINISTIC=true.",
+      message: "No OPENAI_API_KEY: agents use built-in rules instead of an LLM.",
     });
   }
 

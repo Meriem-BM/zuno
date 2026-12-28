@@ -1,0 +1,29 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: pnpm/action-setup@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm check
+      - run: pnpm build
+      - name: Packed CLI installs and runs the demo
+        run: |
+          npm pack ./apps/cli/dist --pack-destination "$RUNNER_TEMP"
+          npm install --prefix "$RUNNER_TEMP/zuno" "$RUNNER_TEMP"/zunocli-cli-*.tgz
+          "$RUNNER_TEMP/zuno/node_modules/.bin/zuno" demo

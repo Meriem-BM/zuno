@@ -164,7 +164,11 @@ async function buildSwapPreview(
         chainId,
         chainName: chainName(chainId),
         tokenIn: { symbol: tokenIn.symbol, address: tokenIn.address, decimals: tokenIn.decimals },
-        tokenOut: { symbol: tokenOut.symbol, address: tokenOut.address, decimals: tokenOut.decimals },
+        tokenOut: {
+          symbol: tokenOut.symbol,
+          address: tokenOut.address,
+          decimals: tokenOut.decimals,
+        },
         amountIn,
         amountOut,
         minimumOut: minOutputFromTradingApi(amountOutWei, tokenOut.decimals, DEFAULT_SLIPPAGE_BPS),
@@ -176,7 +180,9 @@ async function buildSwapPreview(
         estimatedGasUsd: undefined,
         notes: [
           `Routing: ${quote.routing}`,
-          quote.permitData ? "Permit data returned by the Trading API." : "No permit data requested.",
+          quote.permitData
+            ? "Permit data returned by the Trading API."
+            : "No permit data requested.",
         ],
       };
       return {

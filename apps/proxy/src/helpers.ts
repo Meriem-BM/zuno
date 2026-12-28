@@ -11,7 +11,7 @@ export function parent(env: Env): Turnkey {
   });
 }
 
-export function requireEnv<K extends keyof Env>(env: Env, key: K): string {
+function requireEnv<K extends keyof Env>(env: Env, key: K): string {
   const value = env[key];
   if (typeof value !== "string" || value.trim() === "") {
     throw new Error(`Missing ${String(key)} in proxy environment.`);

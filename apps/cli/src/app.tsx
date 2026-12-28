@@ -1,7 +1,8 @@
 import { EchoLine, Welcome, palette, symbols } from "@zuno/terminal";
-import { Box, Static, Text } from "ink";
+import { Box, Static, Text, render } from "ink";
 import TextInput from "ink-text-input";
 import React, { useMemo } from "react";
+import { VERSION } from "./lib/version.js";
 import { useShell } from "./hooks/useShell.js";
 import { ApplyConfirmation } from "./shell/apply-confirmation.js";
 import { AuthFlow } from "./shell/auth-flow.js";
@@ -11,7 +12,11 @@ import { Spinner } from "./ui/spinner.js";
 import { LiveTranscript } from "./ui/transcript.js";
 import type { ScrollItem, Turn } from "./types/index.js";
 
-export function App(): React.ReactElement {
+export function startShell(): void {
+  render(<App />);
+}
+
+function App(): React.ReactElement {
   const {
     snapshot,
     turns,
@@ -43,7 +48,7 @@ export function App(): React.ReactElement {
       <Static items={scrollItems}>
         {(item) =>
           item.kind === "welcome" ? (
-            <Welcome key={item.key} />
+            <Welcome key={item.key} version={VERSION} />
           ) : (
             <TurnView key={item.key} turn={item.turn} />
           )
@@ -139,7 +144,7 @@ function pendingMessage(text: string): string {
     return "reading positions...";
   if (/\binspect|range|out of range|risky\b/iu.test(text)) return "checking position state...";
   if (/\brecommend|rebalance|what should\b/iu.test(text))
-    return "asking watcher, planner, and risk...";
+    return "asking scout, strategist, critic, and arbiter...";
   if (/\b(create|open|mint|provide)\b.*\b(position|liquidity|range)\b/iu.test(text))
     return "asking scout, strategist, critic, and arbiter...";
   if (/\b(swap|trade|exchange|convert)\b/iu.test(text)) return "checking product boundary...";

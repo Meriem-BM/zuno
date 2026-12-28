@@ -12,6 +12,7 @@ const baseSession: SessionState = {
   lastPlanId: null,
   lastActionId: null,
   lastIntent: null,
+  approvedActionId: null,
   approvalState: "idle",
   executionState: "idle",
 };

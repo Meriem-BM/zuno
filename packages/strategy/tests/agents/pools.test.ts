@@ -93,12 +93,7 @@ interface FixtureToken {
   decimals: number;
 }
 
-function poolEntry(
-  feeTier: number,
-  token0: FixtureToken,
-  token1: FixtureToken,
-  liquidity: string,
-) {
+function poolEntry(feeTier: number, token0: FixtureToken, token1: FixtureToken, liquidity: string) {
   return {
     poolManager: "0xE03A1074c86CFeDd5C142C4F04F1a1536e203543",
     poolId: `0x${feeTier.toString(16).padStart(64, "0")}`,

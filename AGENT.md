@@ -13,7 +13,7 @@ Then types plain English inside the shell, for example:
 - create my zuno wallet
 - inspect my positions
 - inspect position 42
-- create a position with 0.05 ETH passively   (brand-new LP via the four-agent debate)
+- create a position with 0.05 ETH passively (brand-new LP via the four-agent debate)
 - recommend what I should do with this position
 - show me the diff
 - simulate it
@@ -34,7 +34,7 @@ Zuno should help a liquidity provider answer:
 - which positions are out of range
 - what does this position look like right now
 - what rebalance should I consider
-- *why* is that the recommendation (auditable debate, not opaque score)
+- _why_ is that the recommendation (auditable debate, not opaque score)
 - what changes if I apply that rebalance
 - can I simulate it before signing
 
@@ -121,7 +121,7 @@ Do not use AXL for:
 Each agent is an LLM with a distinct system prompt and toolset, plus a
 deterministic fallback path. Numbers come from deterministic helpers
 (stress sim, gas oracle, fee yield estimator); the LLM only owns
-*reasoning*, never raw arithmetic.
+_reasoning_, never raw arithmetic.
 
 ### Scout
 
@@ -135,8 +135,7 @@ Responsible for:
 - writing a one-paragraph regime summary in plain English
 - emitting `context_observed` to Strategist
 
-Scout owns the chain read (formerly Watcher's job). Folding it here
-collapses one process and gives Scout the inputs it needs to label the
+Scout owns the chain read. That gives Scout the inputs it needs to label the
 regime in the same turn.
 
 ### Strategist
@@ -175,7 +174,7 @@ Responsible for:
 
 - only firing on `deadlock`
 - reading the entire debate (every proposal, every critique)
-- picking exactly one candidate from the *latest* proposal
+- picking exactly one candidate from the _latest_ proposal
 - setting verdict + confidence + paragraph rationale that quotes the debate
 - honoring the user's risk profile as tiebreak axis
 - emitting `plan_ready` to CLI with `decidedBy: "arbiter"`
@@ -217,18 +216,18 @@ replay it later.
 
 All AXL kinds are typed in `packages/core/src/types/axl.ts`:
 
-| kind | from | to | purpose |
-|---|---|---|---|
-| `flow_start` | cli | scout | start a rebalance |
-| `flow_create_start` | cli | scout | start a brand-new position creation |
-| `context_observed` | scout | strategist | regime + market context (or surveyed pools for create) |
-| `proposal` | strategist | critic | initial candidate set |
-| `critique` | critic | strategist | revise feedback per candidate |
-| `revision` | strategist | critic | revised candidate set |
-| `deadlock` | critic | arbiter | no convergence after maxRounds |
-| `plan_ready` | critic\|arbiter | cli | final plan |
-| `flow_failed` | any | cli | unrecoverable error |
-| `agent_thought` | any | cli | live narration line |
+| kind                | from            | to         | purpose                                                |
+| ------------------- | --------------- | ---------- | ------------------------------------------------------ |
+| `flow_start`        | cli             | scout      | start a rebalance                                      |
+| `flow_create_start` | cli             | scout      | start a brand-new position creation                    |
+| `context_observed`  | scout           | strategist | regime + market context (or surveyed pools for create) |
+| `proposal`          | strategist      | critic     | initial candidate set                                  |
+| `critique`          | critic          | strategist | revise feedback per candidate                          |
+| `revision`          | strategist      | critic     | revised candidate set                                  |
+| `deadlock`          | critic          | arbiter    | no convergence after maxRounds                         |
+| `plan_ready`        | critic\|arbiter | cli        | final plan                                             |
+| `flow_failed`       | any             | cli        | unrecoverable error                                    |
+| `agent_thought`     | any             | cli        | live narration line                                    |
 
 ## Three execution paths
 
@@ -241,7 +240,7 @@ The recommendation tool resolves which path at call time:
    process. Used when AXL nodes aren't running but
    `OPENAI_API_KEY` is set. Lives in
    `packages/strategy/src/agents/orchestrator.ts`.
-3. **Deterministic** - the legacy `recommendPlan` math. Used only when
+3. **Deterministic** - the rule-based `recommendPlan` math. Used only when
    no LLM is available, so demos still work without a key. Activated by
    missing `OPENAI_API_KEY` or `ZUNO_DETERMINISTIC=true`.
 

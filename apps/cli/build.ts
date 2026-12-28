@@ -9,7 +9,7 @@
  * inlined; the bundle has no `@zuno/*` resolvers at install time.
  *
  * To release:
- *   pnpm --filter @zunocli/cli build
+ *   ZUNO_PUBLIC_PROXY_URL=https://... pnpm --filter @zunocli/cli build
  *   cd apps/cli/dist
  *   npm publish --access public
  */
@@ -106,4 +106,9 @@ const publishedPkg = {
 await writeFile(join(dist, "package.json"), JSON.stringify(publishedPkg, null, 2) + "\n", "utf8");
 
 const sizeKb = Math.round(Object.values(result.metafile!.outputs)[0]!.bytes / 1024);
+if (!proxyUrl) {
+  process.stderr.write(
+    "! ZUNO_PUBLIC_PROXY_URL is not set: users of this build cannot sign in without their own proxy or Turnkey keys. Do not publish it.\n",
+  );
+}
 process.stdout.write(`✓ bundled apps/cli → dist/index.js (${sizeKb} KB)\n`);

@@ -2,7 +2,7 @@ import { nearestUsableTick, tickToPrice } from "@zuno/chain/uniswap";
 import type { PlanCandidate, PositionSnapshot } from "@zuno/core";
 import { allocateInventory } from "./inventory.js";
 
-export const DEFAULT_SLIPPAGE_BPS = 50;
+const DEFAULT_SLIPPAGE_BPS = 50;
 
 export function proposeCandidates(snapshot: PositionSnapshot): PlanCandidate[] {
   const { position, range } = snapshot;

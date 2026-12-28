@@ -1,5 +1,4 @@
 import type {
-  AgentThought,
   ChainId,
   CreateContext,
   CreateStart,
@@ -9,15 +8,15 @@ import type {
   PositionSnapshot,
   SurveyedPool,
 } from "@zuno/core";
-import { buildSnapshot, getPosition, ZERO_ADDRESS } from "@zuno/chain/uniswap";
+import { ZERO_ADDRESS } from "@zuno/chain/uniswap";
 import { z } from "zod";
-import { defaultRiskContext } from "../../planner/index.js";
 import { loadRiskContext } from "../../planner/risk/oracle.js";
 import { discoverPools } from "../shared/lib/pools.js";
 import { runAgent, agentsAvailable } from "../shared/llm.js";
 import { readGasGwei } from "../shared/lib/gas.js";
 import { estimate24hFeeYield } from "../shared/lib/yield.js";
 import { classifyRegime, regimeCaption } from "../shared/lib/regime.js";
+import { liveMarket, type MarketReader } from "../shared/market.js";
 import type { ThoughtChannel } from "../shared/transcript.js";
 import {
   SCOUT_CREATE_SYSTEM,
@@ -29,16 +28,22 @@ import {
 export interface ScoutInput {
   start: FlowStart;
   channel: ThoughtChannel;
+  market?: MarketReader;
 }
 
-export async function runScout({ start, channel }: ScoutInput): Promise<MarketContext> {
-  await channel.emit({ role: "scout", text: `reading position ${start.positionId} from chain`, tag: "tool:chain_read" });
-
-  const position = await getPosition(start.positionId, {
-    owner: start.owner,
-    chainId: start.chainId,
+export async function runScout({
+  start,
+  channel,
+  market = liveMarket,
+}: ScoutInput): Promise<MarketContext> {
+  await channel.emit({
+    role: "scout",
+    text: `reading position ${start.positionId}`,
+    tag: "tool:chain_read",
   });
-  const snapshot = buildSnapshot(position);
+
+  const snapshot = await market.snapshot(start);
+  const { position } = snapshot;
 
   await channel.emit({
     role: "scout",
@@ -46,8 +51,8 @@ export async function runScout({ start, channel }: ScoutInput): Promise<MarketCo
     tag: "snapshot",
   });
 
-  const riskCtx = await loadRiskContext(snapshot).catch(() => defaultRiskContext(snapshot));
-  const gas = await readGasGwei(snapshot.position.pool.chainId as ChainId);
+  const riskCtx = await market.risk(snapshot);
+  const gas = await market.gas(snapshot.position.pool.chainId);
   await channel.emit({
     role: "scout",
     text: `vol=${riskCtx.realizedVolBps}bps · gas=${gas.gwei.toFixed(2)}gwei (${gas.source}) · vol_source=${riskCtx.source}`,
@@ -154,7 +159,7 @@ export async function runScoutCreate({
   const surveyedPools: SurveyedPool[] = await Promise.all(
     pools.map(async (entry) => {
       const synthetic = synthSnapshot(entry.pool);
-      const riskCtx = await loadRiskContext(synthetic).catch(() => defaultRiskContext(synthetic));
+      const riskCtx = await loadRiskContext(synthetic);
       const yieldEst = estimate24hFeeYield({
         candidate: phantomCandidateForPool(entry.pool),
         pool: entry.pool,
@@ -214,7 +219,9 @@ function describeGoal(goal: CreateStart["goal"]): string {
   if (goal.riskProfile) parts.push(goal.riskProfile);
   if (goal.exposurePreference) parts.push(goal.exposurePreference);
   if (goal.pinnedPair)
-    parts.push(`${goal.pinnedPair.token0Symbol.toUpperCase()}/${goal.pinnedPair.token1Symbol.toUpperCase()}`);
+    parts.push(
+      `${goal.pinnedPair.token0Symbol.toUpperCase()}/${goal.pinnedPair.token1Symbol.toUpperCase()}`,
+    );
   if (goal.pinnedFeeTier) parts.push(`${goal.pinnedFeeTier}bps`);
   return parts.join(", ") || "open exploration";
 }
@@ -292,6 +299,3 @@ function phantomCandidateForCurrent(snapshot: PositionSnapshot) {
     rationale: "current",
   };
 }
-
-export type { ThoughtChannel };
-export { AgentThought };

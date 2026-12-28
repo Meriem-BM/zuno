@@ -1,9 +1,4 @@
-import type {
-  CreateProposal,
-  MarketContext,
-  RebalanceProposal,
-  RiskProfile,
-} from "@zuno/core";
+import type { CreateProposal, MarketContext, RebalanceProposal, RiskProfile } from "@zuno/core";
 import type { CandidateMetrics, CreateCandidateMetrics } from "./handler.js";
 import { regimeCaption } from "../shared/lib/regime.js";
 

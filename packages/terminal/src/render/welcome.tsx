@@ -24,17 +24,17 @@ function Wordmark(): React.ReactElement {
 }
 
 export interface WelcomeProps {
-  version?: string;
+  version: string;
 }
 
-export function Welcome({ version = "v0.1" }: WelcomeProps): React.ReactElement {
+export function Welcome({ version }: WelcomeProps): React.ReactElement {
   return (
     <Box flexDirection="column" marginY={1}>
       <Wordmark />
       <Box marginTop={1}>
         <Text color={palette.accent}>{symbols.diamond}</Text>
         <Text color={palette.fg}> zuno </Text>
-        <Text color={palette.muted}>{`${version} · turnkey-backed uniswap lp operator`}</Text>
+        <Text color={palette.muted}>{`v${version} · turnkey-backed uniswap lp operator`}</Text>
       </Box>
 
       <Box marginTop={1} flexDirection="column">

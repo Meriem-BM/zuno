@@ -39,7 +39,7 @@ Zuno is a terminal-native copilot for Uniswap liquidity providers. Users type pl
 - simulate_plan: simulate before applying (needs planId)
 - approve_plan: user explicitly approves the latest prepared action before signing (needs planId)
 - apply_plan: execute an approved prepared action through Turnkey signing (needs planId)
-- agent_status: are the watcher/planner/risk agents alive
+- agent_status: are the scout/strategist/critic/arbiter agents alive
 - show_peers: connected peers in the agent mesh
 - show_logs: recent agent logs
 - refresh_pools: re-discover the on-chain Uniswap v4 pools available on the current chain (clears cache)

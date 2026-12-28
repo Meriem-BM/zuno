@@ -124,7 +124,9 @@ export const CHAINS: Record<ChainId, ChainConfig> = {
   },
 };
 
-const SUPPORTED_CHAIN_IDS = new Set<ChainId>(Object.keys(CHAINS).map((id) => Number(id) as ChainId));
+const SUPPORTED_CHAIN_IDS = new Set<ChainId>(
+  Object.keys(CHAINS).map((id) => Number(id) as ChainId),
+);
 
 export const SUPPORTED_NETWORKS: readonly SupportedNetwork[] = [
   { chainId: 1, name: "Mainnet", aliases: ["mainnet", "ethereum", "eth"] },

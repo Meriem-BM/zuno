@@ -20,7 +20,11 @@ export async function quoteSwap(
 
   let best: { amountOut: bigint; fee: number } | null = null;
   for (const fee of tiers) {
-    const { poolKey, zeroForOne } = buildPoolKey(input.tokenIn.address, input.tokenOut.address, fee);
+    const { poolKey, zeroForOne } = buildPoolKey(
+      input.tokenIn.address,
+      input.tokenOut.address,
+      fee,
+    );
     try {
       const result = (await client.readContract({
         address: quoter,

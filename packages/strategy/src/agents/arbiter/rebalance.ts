@@ -124,11 +124,7 @@ function deterministicArbiter(
   const verdict: RiskNote["verdict"] =
     winner.score >= 3 ? "approve" : winner.score < 0 ? "reject" : "approve_with_caution";
   const confidence =
-    winner.score >= 3 && winner.buffer >= 36
-      ? 0.85
-      : winner.score >= 1
-        ? 0.65
-        : 0.45;
+    winner.score >= 3 && winner.buffer >= 36 ? 0.85 : winner.score >= 1 ? 0.65 : 0.45;
 
   return {
     chosenIndex: winner.index,

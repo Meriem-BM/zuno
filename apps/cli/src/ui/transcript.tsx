@@ -10,15 +10,21 @@ const ROLE_COLORS: Record<AgentThought["role"], string> = {
   arbiter: palette.ok,
 };
 
-const ROLE_PAD = 11;
+const ROLE_WIDTH = 11;
 
-export function LiveTranscript({ thoughts }: { thoughts: AgentThought[] }): React.ReactElement | null {
+export function LiveTranscript({
+  thoughts,
+}: {
+  thoughts: AgentThought[];
+}): React.ReactElement | null {
   if (thoughts.length === 0) return null;
   return (
     <Box flexDirection="column" marginTop={0} marginLeft={2}>
       {thoughts.map((t, i) => (
         <Box key={i}>
-          <Text color={ROLE_COLORS[t.role]}>{t.role.padEnd(ROLE_PAD)}</Text>
+          <Box width={ROLE_WIDTH} flexShrink={0}>
+            <Text color={ROLE_COLORS[t.role]}>{t.role}</Text>
+          </Box>
           <Text color={palette.fgDim}>{t.text}</Text>
         </Box>
       ))}

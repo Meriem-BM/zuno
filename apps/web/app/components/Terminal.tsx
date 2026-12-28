@@ -91,15 +91,7 @@ function Line({ label, value }: { label: string; value: string }) {
   );
 }
 
-function Row({
-  k,
-  v,
-  suffix,
-}: {
-  k: string;
-  v: string;
-  suffix?: React.ReactNode;
-}) {
+function Row({ k, v, suffix }: { k: string; v: string; suffix?: React.ReactNode }) {
   return (
     <div className="flex items-baseline gap-3">
       <span className="w-[96px] shrink-0 text-muted">{k}</span>

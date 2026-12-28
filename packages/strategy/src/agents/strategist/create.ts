@@ -124,7 +124,7 @@ export async function runStrategistCreate({
     });
     await channel.emit({
       role: "strategist",
-      text: `[${i}] ${pool.token0.symbol}/${pool.token1.symbol} ${(pool.feeTier / 10_000).toFixed(2)}%  [${c.priceLower.toFixed(4)}–${c.priceUpper.toFixed(4)}]  buffer ${formatHours(profile.base)}h  2× ${formatHours(profile.double)}h  yield ~$${c.expectedYield24hUsd.toFixed(2)}/d${c.prepAction ? `  · ${c.prepAction}` : ""}`,
+      text: `[${i}] ${pool.token0.symbol}/${pool.token1.symbol} ${(pool.feeTier / 10_000).toFixed(2)}%  [${c.priceLower.toFixed(4)} to ${c.priceUpper.toFixed(4)}]  buffer ${formatHours(profile.base)}h  2× ${formatHours(profile.double)}h  yield ~$${c.expectedYield24hUsd.toFixed(2)}/d${c.prepAction ? `  · ${c.prepAction}` : ""}`,
       tag: "candidate",
     });
   }

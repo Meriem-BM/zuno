@@ -121,7 +121,7 @@ function headline(result: ToolExecutionResult): string {
     case "showAlerts":
       return result.message;
     case "showAgentStatus":
-      return "agent status";
+      return result.message;
     case "showPeers":
       return result.message;
     case "showLogs":

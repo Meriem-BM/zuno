@@ -1,8 +1,5 @@
 import type { PlanCandidate, PositionSnapshot, RiskNote } from "@zuno/core";
-import {
-  ETH_PRICE_USD_FALLBACK,
-  REBALANCE_GAS_UNITS,
-} from "../../agents/shared/lib/constants.js";
+import { ETH_PRICE_USD_FALLBACK, REBALANCE_GAS_UNITS } from "../../agents/shared/lib/constants.js";
 import type { RiskContext } from "./risk-context.js";
 
 const MIN_BUFFER_HOURS = 36;

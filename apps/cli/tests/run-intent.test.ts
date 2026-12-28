@@ -1,6 +1,12 @@
 import assert from "node:assert/strict";
 import { describe, it } from "node:test";
-import { createSession, type Address, type Hex, type Position, type SessionState } from "@zuno/core";
+import {
+  createSession,
+  type Address,
+  type Hex,
+  type Position,
+  type SessionState,
+} from "@zuno/core";
 import { buildPlanDiff, recommendPlan } from "@zuno/strategy/planner";
 import { createMemoryPlanStore } from "@zuno/storage";
 import { buildSnapshot, tickToPrice } from "@zuno/chain/uniswap";
@@ -23,6 +29,7 @@ const emptySession: SessionState = {
   lastPlanId: null,
   lastActionId: null,
   lastIntent: null,
+  approvedActionId: null,
   approvalState: "idle",
   executionState: "idle",
 };

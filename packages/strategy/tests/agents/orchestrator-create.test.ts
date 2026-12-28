@@ -45,7 +45,7 @@ describe("runDebateCreate (deterministic, fixture-backed)", () => {
     else process.env.OPENAI_API_KEY = prevKey;
   });
 
-  it("produces a Plan with kind=\"create\" using deterministic fallbacks", async () => {
+  it('produces a Plan with kind="create" using deterministic fallbacks', async () => {
     const start: CreateStart = {
       goal: {
         capital: { tokenSymbol: "weth", amount: "0.05" },
@@ -59,9 +59,9 @@ describe("runDebateCreate (deterministic, fixture-backed)", () => {
     assert.ok(BigInt(result.plan.recommended.deploy0) >= 0n);
     assert.ok(BigInt(result.plan.recommended.deploy1) >= 0n);
     assert.match(result.plan.positionId, /^create:/u);
-    assert.ok(result.ready.transcript.length > 0, "transcript should have thoughts");
+    assert.ok(result.transcript.length > 0, "transcript should have thoughts");
     // Verify the agents emitted something from each role.
-    const roles = new Set(result.ready.transcript.map((t) => t.role));
+    const roles = new Set(result.transcript.map((t) => t.role));
     assert.ok(roles.has("scout"), "scout emitted");
     assert.ok(roles.has("strategist"), "strategist emitted");
     assert.ok(roles.has("critic"), "critic emitted");

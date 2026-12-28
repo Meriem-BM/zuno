@@ -23,7 +23,7 @@ export function preparedActionPath(root: string, id: string): string {
   return join(root, `${id}.json`);
 }
 
-export function alertPath(root: string): string {
+function alertPath(root: string): string {
   return join(root, "alerts.json");
 }
 

@@ -27,10 +27,7 @@ const agents = [
 
 export function Agents() {
   return (
-    <section
-      id="agents"
-      className="mx-auto w-full max-w-6xl px-8 py-28 sm:py-32"
-    >
+    <section id="agents" className="mx-auto w-full max-w-6xl px-8 py-28 sm:py-32">
       <div className="mb-20 grid grid-cols-1 gap-y-6 lg:grid-cols-12 lg:gap-x-16">
         <h2 className="font-mono font-bold text-[30px] tracking-[-0.03em] text-fg sm:text-[38px] lg:col-span-7">
           Four agents.{" "}
@@ -39,9 +36,8 @@ export function Agents() {
           </em>
         </h2>
         <p className="text-[15.5px] leading-[1.65] text-fg-2 lg:col-span-5">
-          Each agent is its own process with its own AXL peer id. Numbers come
-          from deterministic helpers; the LLM only owns reasoning. The
-          transcript ships with the plan.
+          Each agent is its own process with its own AXL peer id. Numbers come from deterministic
+          helpers; the LLM only owns reasoning. The transcript ships with the plan.
         </p>
       </div>
 

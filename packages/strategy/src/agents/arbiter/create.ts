@@ -61,9 +61,9 @@ export async function runArbiterCreate({
   // shim below + plan.kind="create" so applyPlan dispatches correctly.
   const surveyed = latest.proposal.context.surveyedPools[recommended.poolIndex]!;
   const pool = surveyed.pool;
-  const planCandidate = createCandidateAsLegacy(recommended);
-  const rejectedLegacy = candidates
-    .map((c, i) => (i === chosenIndex ? null : createCandidateAsLegacy(c)))
+  const planCandidate = toPlanCandidate(recommended);
+  const rejected = candidates
+    .map((c, i) => (i === chosenIndex ? null : toPlanCandidate(c)))
     .find((c): c is PlanCandidate => Boolean(c));
 
   const plan: Plan = {
@@ -73,7 +73,7 @@ export async function runArbiterCreate({
     createdAt: Date.now(),
     snapshot: createCandidateSnapshot(latest.proposal, recommended),
     recommended: planCandidate,
-    rejected: rejectedLegacy,
+    rejected,
     rejectReason: losingJudgment?.reason,
     risk: {
       verdict: fallback.verdict,
@@ -113,11 +113,11 @@ function deterministicCreateArbiter(
       ? `Cleared the ${riskProfile} stress floor with a ${buffer}h volatility buffer.`
       : winner.score < 0
         ? `All candidates failed the ${riskProfile} stress floor; closest had a ${buffer}h buffer.`
-        : `Best of ${judgments.length} candidates — ${buffer}h volatility buffer under ${riskProfile} profile. No candidate fully cleared the Critic floor; Arbiter tiebreak.`;
+        : `Best of ${judgments.length} candidates: ${buffer}h volatility buffer under ${riskProfile} profile. No candidate fully cleared the Critic floor; Arbiter tiebreak.`;
   return { chosenIndex: winner.index, rationale, verdict, confidence };
 }
 
-function createCandidateAsLegacy(c: CreateCandidate): PlanCandidate {
+function toPlanCandidate(c: CreateCandidate): PlanCandidate {
   return {
     kind: "hold",
     tickLower: c.tickLower,
