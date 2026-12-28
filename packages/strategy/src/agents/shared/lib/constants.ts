@@ -1,7 +1,6 @@
 import type { RiskProfile } from "@zuno/core";
 
 export const REBALANCE_GAS_UNITS = 350_000;
-export const ETH_PRICE_USD_FALLBACK = 2400;
 export const MAX_CENTER_OFFSET_TICKS = 2400;
 
 export const BUFFER_FLOOR_HOURS: Record<RiskProfile, number> = {

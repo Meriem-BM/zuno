@@ -14,7 +14,8 @@ export function loadEnvFile(cwd = process.cwd()): void {
       const parsed = parseEnvLine(line);
       if (!parsed) continue;
       const [key, value] = parsed;
-      if (!original.has(key)) process.env[key] = value;
+      // A blank entry (as in .env.example) means "use the default".
+      if (value && !original.has(key)) process.env[key] = value;
     }
   }
 }

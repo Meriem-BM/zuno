@@ -1,11 +1,11 @@
 import type { AgentThought, ChainId, FlowStart, Plan } from "@zuno/core";
-import { agentsAvailable, isRecoverableAgentError, runDebate } from "@zuno/strategy/agents";
 import {
-  buildPlanDiff,
-  loadRiskContext,
-  proposeCandidates,
-  recommendPlan,
-} from "@zuno/strategy/planner";
+  agentsAvailable,
+  configuredRiskProfile,
+  isRecoverableAgentError,
+  runDebate,
+} from "@zuno/strategy/agents";
+import { loadRiskContext, proposeCandidates, recommendPlan } from "@zuno/strategy/planner";
 import { buildSnapshot, getPosition } from "@zuno/chain/uniswap";
 import type { RecommendRebalanceData, ToolDefinition } from "../../contracts/types.js";
 import { attachTranscript, runMeshFlow } from "../lib/mesh.js";
@@ -120,7 +120,7 @@ async function produce(
     positionId,
     owner,
     chainId,
-    riskProfile: (process.env.ZUNO_RISK_PROFILE as FlowStart["riskProfile"]) ?? "balanced",
+    riskProfile: configuredRiskProfile(),
   };
 
   const meshPlan = await runMeshFlow<FlowStart>({
@@ -134,7 +134,7 @@ async function produce(
   if (agentsAvailable()) {
     try {
       const result = await runDebate({ start, onThought: onAgentThought });
-      return attachTranscript(result.plan, result.ready.transcript);
+      return attachTranscript(result.plan, result.transcript);
     } catch (error) {
       if (!isRecoverableAgentError(error)) throw error;
     }
@@ -193,5 +193,3 @@ function inferDecidedBy(reasons: readonly string[]): RecommendRebalanceData["dec
 function errorMessage(error: unknown): string {
   return error instanceof Error ? error.message : String(error);
 }
-
-export { buildPlanDiff };

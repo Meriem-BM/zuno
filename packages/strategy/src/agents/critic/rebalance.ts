@@ -6,16 +6,18 @@ import type {
   RiskProfile,
 } from "@zuno/core";
 import { z } from "zod";
+import { ethPriceUsd } from "../../planner/risk/prices.js";
 import { runAgent, agentsAvailable } from "../shared/llm.js";
-import {
-  BUFFER_FLOOR_HOURS,
-  ETH_PRICE_USD_FALLBACK,
-  GAS_YIELD_CEILING,
-} from "../shared/lib/constants.js";
+import { BUFFER_FLOOR_HOURS, GAS_YIELD_CEILING } from "../shared/lib/constants.js";
 import { enforceCriticFloor } from "../shared/lib/critic-floor.js";
 import { formatHours, formatRatio } from "../shared/lib/format.js";
 import { stressProfile, type StressProfile } from "../shared/lib/stress.js";
-import { estimate24hFeeYield, gasYieldRatio } from "../shared/lib/yield.js";
+import {
+  describeGasCost,
+  estimateCandidateFees,
+  GAS_SUGGESTION,
+  gasYieldRatio,
+} from "../shared/lib/yield.js";
 import { rebalanceCostUsd } from "../shared/lib/gas.js";
 import type { ThoughtChannel } from "../shared/transcript.js";
 import { CRITIC_SYSTEM, criticUserMessage } from "./prompts.js";
@@ -99,18 +101,16 @@ export async function runCritic({
 }
 
 function scoreCandidates(proposal: RebalanceProposal): CandidateMetrics[] {
-  const gasCostUsd = rebalanceCostUsd(proposal.context.gasGwei, ETH_PRICE_USD_FALLBACK);
+  const { gasGwei, snapshot, tickTravel24h } = proposal.context;
+  const { pool } = snapshot.position;
+  const gasCostUsd = rebalanceCostUsd(gasGwei, ethPriceUsd(pool));
   return proposal.candidates.map((candidate, index) => {
     const stress = stressProfile({
       candidate,
-      snapshot: proposal.context.snapshot,
-      tickTravel24h: proposal.context.tickTravel24h,
+      snapshot,
+      tickTravel24h,
     });
-    const yieldEst = estimate24hFeeYield({
-      candidate,
-      pool: proposal.context.snapshot.position.pool,
-      tickTravel24h: proposal.context.tickTravel24h,
-    });
+    const yieldEst = estimateCandidateFees(candidate, pool, tickTravel24h);
     return {
       candidate,
       index,
@@ -150,13 +150,12 @@ function deterministicCritique(
       const reason =
         m.stress.base < minBuffer
           ? `base buffer ${formatHours(m.stress.base)}h < ${minBuffer}h floor`
-          : `gas/yield ${formatRatio(m.gasYield)}x > ${maxGasYield}x ceiling`;
+          : describeGasCost(m.gasYield, maxGasYield);
       return {
         index: m.index,
         verdict: "revise",
         reason,
-        suggestion:
-          m.gasYield > maxGasYield ? "tighten width or wait for lower gas" : "widen width 20-40%",
+        suggestion: m.gasYield > maxGasYield ? GAS_SUGGESTION : "widen width 20-40%",
         stressBufferHours: m.stress.double,
       };
     }

@@ -58,7 +58,7 @@ export async function readToken(
   }
 }
 
-export function tickSpacingForFee(fee: number): number {
+function tickSpacingForFee(fee: number): number {
   const spacing: Record<number, number> = { 100: 1, 500: 10, 3000: 60, 10000: 200 };
   return spacing[fee] ?? 1;
 }

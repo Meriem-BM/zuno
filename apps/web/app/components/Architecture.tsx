@@ -12,10 +12,9 @@ export function Architecture() {
           not a monolith.
         </h2>
         <p className="mt-4 max-w-[600px] text-[15.5px] leading-[1.6] text-fg-2">
-          Each agent runs as its own process and talks through{" "}
-          <span className="text-fg">AXL</span> - Gensyn&apos;s peer-to-peer
-          Agent eXchange Layer. They reach each other by ed25519 peer id.
-          No central broker.
+          Each agent runs as its own process and talks through <span className="text-fg">AXL</span>{" "}
+          - Gensyn&apos;s peer-to-peer Agent eXchange Layer. They reach each other by ed25519 peer
+          id. No central broker.
         </p>
       </div>
 

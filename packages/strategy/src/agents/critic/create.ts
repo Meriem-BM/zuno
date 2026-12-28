@@ -3,23 +3,20 @@ import type {
   CreateCandidate,
   CreateProposal,
   Critique,
-  PlanCandidate,
   Pool,
   PositionSnapshot,
   RiskProfile,
 } from "@zuno/core";
 import { ZERO_ADDRESS } from "@zuno/chain/uniswap";
 import { runAgent, agentsAvailable } from "../shared/llm.js";
-import {
-  BUFFER_FLOOR_HOURS,
-  ETH_PRICE_USD_FALLBACK,
-  GAS_YIELD_CEILING,
-} from "../shared/lib/constants.js";
+import { BUFFER_FLOOR_HOURS, GAS_YIELD_CEILING } from "../shared/lib/constants.js";
 import { formatHours, formatRatio } from "../shared/lib/format.js";
 import { enforceCriticFloor } from "../shared/lib/critic-floor.js";
 import { stressProfile, type StressProfile } from "../shared/lib/stress.js";
-import { gasYieldRatio } from "../shared/lib/yield.js";
+import { describeGasCost, GAS_SUGGESTION, gasYieldRatio } from "../shared/lib/yield.js";
+import { ethPriceUsd } from "../../planner/risk/prices.js";
 import { rebalanceCostUsd } from "../shared/lib/gas.js";
+import { toPlanCandidate } from "../shared/plan-candidate.js";
 import type { ThoughtChannel } from "../shared/transcript.js";
 import { CRITIC_CREATE_SYSTEM, criticCreateUserMessage } from "./prompts.js";
 import { CriticSchema } from "./rebalance.js";
@@ -101,16 +98,16 @@ export async function runCriticCreate({
 }
 
 function scoreCreateCandidates(proposal: CreateProposal): CreateCandidateMetrics[] {
-  const gasCostUsd = rebalanceCostUsd(proposal.context.gasGwei, ETH_PRICE_USD_FALLBACK);
   return proposal.candidates.map((candidate, index) => {
     const surveyed = proposal.context.surveyedPools[candidate.poolIndex]!;
     const pool = surveyed.pool;
     const synthetic = createSyntheticSnapshot(pool, candidate);
     const stress = stressProfile({
-      candidate: legacyShape(candidate),
+      candidate: toPlanCandidate(candidate),
       snapshot: synthetic,
       tickTravel24h: surveyed.tickTravel24h,
     });
+    const gasCostUsd = rebalanceCostUsd(proposal.context.gasGwei, ethPriceUsd(pool));
     return {
       candidate,
       index,
@@ -153,8 +150,8 @@ function deterministicCreateCritique(
         reason:
           m.stress.base < minBuffer
             ? `base buffer ${formatHours(m.stress.base)}h < ${minBuffer}h floor`
-            : `gas/yield ${formatRatio(m.gasYield)}x > ${maxGasYield}x ceiling`,
-        suggestion: m.gasYield > maxGasYield ? "tighten width or wait for lower gas" : "widen 30-60%",
+            : describeGasCost(m.gasYield, maxGasYield),
+        suggestion: m.gasYield > maxGasYield ? GAS_SUGGESTION : "widen 30-60%",
         stressBufferHours: m.stress.double,
       };
     }
@@ -188,8 +185,7 @@ function createSyntheticSnapshot(pool: Pool, candidate: CreateCandidate): Positi
   return {
     takenAt: Date.now(),
     range: {
-      inRange:
-        pool.currentTick >= candidate.tickLower && pool.currentTick <= candidate.tickUpper,
+      inRange: pool.currentTick >= candidate.tickLower && pool.currentTick <= candidate.tickUpper,
       distanceFromBoundary: Math.min(
         pool.currentTick - candidate.tickLower,
         candidate.tickUpper - pool.currentTick,
@@ -211,20 +207,5 @@ function createSyntheticSnapshot(pool: Pool, candidate: CreateCandidate): Positi
       feesOwed1: "0",
       pool,
     },
-  };
-}
-
-function legacyShape(c: CreateCandidate): PlanCandidate {
-  return {
-    kind: "hold",
-    tickLower: c.tickLower,
-    tickUpper: c.tickUpper,
-    priceLower: c.priceLower,
-    priceUpper: c.priceUpper,
-    deploy0: c.amount0,
-    deploy1: c.amount1,
-    residual0: "0",
-    residual1: "0",
-    rationale: c.rationale,
   };
 }

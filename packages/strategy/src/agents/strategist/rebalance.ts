@@ -1,9 +1,4 @@
-import type {
-  Critique,
-  MarketContext,
-  PlanCandidate,
-  RebalanceProposal,
-} from "@zuno/core";
+import type { Critique, MarketContext, PlanCandidate, RebalanceProposal } from "@zuno/core";
 import { nearestUsableTick, tickToPrice } from "@zuno/chain/uniswap";
 import { z } from "zod";
 import { allocateInventory } from "../../planner/planning/inventory.js";
@@ -11,7 +6,7 @@ import { runAgent, agentsAvailable } from "../shared/llm.js";
 import { MAX_CENTER_OFFSET_TICKS } from "../shared/lib/constants.js";
 import { formatHours } from "../shared/lib/format.js";
 import { stressProfile } from "../shared/lib/stress.js";
-import { estimate24hFeeYield } from "../shared/lib/yield.js";
+import { estimateCandidateFees } from "../shared/lib/yield.js";
 import type { ThoughtChannel } from "../shared/transcript.js";
 import {
   STRATEGIST_SYSTEM,
@@ -57,7 +52,11 @@ export async function runStrategist({
     const user =
       round === 0
         ? strategistInitialUserMessage({ context })
-        : strategistRevisionUserMessage({ context, priorCritique: priorCritique!, priorProposal: priorProposal! });
+        : strategistRevisionUserMessage({
+            context,
+            priorCritique: priorCritique!,
+            priorProposal: priorProposal!,
+          });
     const { output } = await runAgent({
       system: STRATEGIST_SYSTEM,
       user,
@@ -69,18 +68,18 @@ export async function runStrategist({
     rationale = output.rationale;
     await channel.emit({ role: "strategist", text: output.rationale, tag });
   } else {
-    // Deterministic fallback - ratios mimic the legacy 1.4×/0.65× plus a couple of variants.
+    // Deterministic fallback - one wider, one tighter, one recentered.
     shapes =
       round === 0
         ? [
-          { kind: "widen", widthMultiplier: 1.4, centerOffsetTicks: 0 },
-          { kind: "tighten", widthMultiplier: 0.65, centerOffsetTicks: 0 },
-          { kind: "shift", widthMultiplier: 1.0, centerOffsetTicks: 0 },
-        ]
+            { kind: "widen", widthMultiplier: 1.4, centerOffsetTicks: 0 },
+            { kind: "tighten", widthMultiplier: 0.65, centerOffsetTicks: 0 },
+            { kind: "shift", widthMultiplier: 1.0, centerOffsetTicks: 0 },
+          ]
         : [
-          { kind: "widen", widthMultiplier: 1.6, centerOffsetTicks: 0 },
-          { kind: "shift", widthMultiplier: 1.2, centerOffsetTicks: 0 },
-        ];
+            { kind: "widen", widthMultiplier: 1.6, centerOffsetTicks: 0 },
+            { kind: "shift", widthMultiplier: 1.2, centerOffsetTicks: 0 },
+          ];
     rationale = `${context.regime}: deterministic candidate set (LLM unavailable).`;
     await channel.emit({ role: "strategist", text: rationale, tag });
   }
@@ -94,14 +93,14 @@ export async function runStrategist({
       snapshot: context.snapshot,
       tickTravel24h: context.tickTravel24h,
     });
-    const yieldEst = estimate24hFeeYield({
-      candidate: c,
-      pool: context.snapshot.position.pool,
-      tickTravel24h: context.tickTravel24h,
-    });
+    const yieldEst = estimateCandidateFees(
+      c,
+      context.snapshot.position.pool,
+      context.tickTravel24h,
+    );
     await channel.emit({
       role: "strategist",
-      text: `${c.kind} [${c.priceLower.toFixed(4)}–${c.priceUpper.toFixed(4)}]  buffer ${formatHours(profile.base)}h  2× ${formatHours(profile.double)}h  yield ~$${yieldEst.feeYield24hUsd.toFixed(2)}/d`,
+      text: `${c.kind} [${c.priceLower.toFixed(4)} to ${c.priceUpper.toFixed(4)}]  buffer ${formatHours(profile.base)}h  2× ${formatHours(profile.double)}h  your fees ~$${yieldEst.feeYield24hUsd.toFixed(2)}/d`,
       tag: "candidate",
     });
   }

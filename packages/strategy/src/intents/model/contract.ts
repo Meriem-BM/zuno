@@ -1,7 +1,7 @@
 import { z } from "zod";
 import type { Intent, IntentKind } from "../contracts/types.js";
 
-export const INTENT_KINDS = [
+const INTENT_KINDS = [
   "exit",
   "help",
   "create_agent_wallet",

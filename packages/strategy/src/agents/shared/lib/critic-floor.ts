@@ -1,21 +1,24 @@
 import type { CandidateJudgment, Critique, RiskProfile } from "@zuno/core";
 import type { StressProfile } from "./stress.js";
-import { BUFFER_FLOOR_HOURS } from "./constants.js";
+import { BUFFER_FLOOR_HOURS, GAS_YIELD_CEILING } from "./constants.js";
+import { describeGasCost, GAS_SUGGESTION } from "./yield.js";
 
 interface FloorMetric {
   index: number;
   stress: StressProfile;
+  gasYield: number;
 }
 
 // LLM Critics sometimes accept candidates that violate the deterministic
-// stress floor (e.g. 0h buffer on testnet); downgrade those to veto so a
-// broken candidate can't reach Arbiter labeled "Cleared the floor".
+// stress floor or gas ceiling. Downgrade those so a failing candidate can't
+// reach the user labeled "Cleared the floor".
 export function enforceCriticFloor(
   critique: Critique,
   metrics: readonly FloorMetric[],
   riskProfile: RiskProfile,
 ): Critique {
   const minBuffer = BUFFER_FLOOR_HOURS[riskProfile];
+  const maxGasYield = GAS_YIELD_CEILING[riskProfile];
   const judgments: CandidateJudgment[] = critique.judgments.map((j) => {
     if (j.verdict !== "accept") return j;
     const m = metrics.find((mm) => mm.index === j.index);
@@ -32,6 +35,14 @@ export function enforceCriticFloor(
         ...j,
         verdict: "veto",
         reason: `accept overridden: 2× vol buffer ${m.stress.double.toFixed(1)}h < ${(minBuffer / 2).toFixed(1)}h half-floor`,
+      };
+    }
+    if (m.gasYield > maxGasYield) {
+      return {
+        ...j,
+        verdict: "revise",
+        reason: `accept overridden: ${describeGasCost(m.gasYield, maxGasYield)}`,
+        suggestion: GAS_SUGGESTION,
       };
     }
     return j;

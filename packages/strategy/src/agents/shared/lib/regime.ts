@@ -15,7 +15,10 @@ export function classifyRegime(input: {
   const outOfRange = !snapshot.range.inRange;
 
   if (realizedVolBps > 350) return "stressed";
-  if (outOfRange && Math.abs(snapshot.range.distanceFromBoundary) > snapshot.range.priceCurrent * 0.04) {
+  if (
+    outOfRange &&
+    Math.abs(snapshot.range.distanceFromBoundary) > snapshot.range.priceCurrent * 0.04
+  ) {
     return "stressed";
   }
   if (realizedVolBps > 220) return "volatile";

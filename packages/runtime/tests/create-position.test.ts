@@ -2,9 +2,13 @@ import assert from "node:assert/strict";
 import { mkdtempSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
-import { afterEach, beforeEach, describe, it } from "node:test";
+import { afterEach, beforeEach, describe, it, mock } from "node:test";
 import type { Address, Hex, SessionState } from "@zuno/core";
-import { createMemoryAlertStore, createMemoryPlanStore } from "@zuno/storage";
+import {
+  createMemoryAlertStore,
+  createMemoryPlanStore,
+  createMemoryPreparedActionStore,
+} from "@zuno/storage";
 import type {
   AgentWallet,
   AgentWalletBalance,
@@ -39,6 +43,7 @@ const baseSession: SessionState = {
   lastPlanId: null,
   lastActionId: null,
   lastIntent: null,
+  approvedActionId: null,
   approvalState: "idle",
   executionState: "idle",
 };
@@ -58,9 +63,12 @@ describe("create_position end-to-end (deterministic)", () => {
     process.env.ZUNO_DETERMINISTIC = "true";
     delete process.env.OPENAI_API_KEY;
     seedFixture(cacheDir);
+    // Offline: volatility, gas, and mesh lookups all take their fixed fallback values.
+    mock.method(globalThis, "fetch", () => Promise.reject(new Error("offline")));
   });
 
   afterEach(() => {
+    mock.restoreAll();
     if (prevCacheDir === undefined) delete process.env.ZUNO_POOL_CACHE_DIR;
     else process.env.ZUNO_POOL_CACHE_DIR = prevCacheDir;
     if (prevDeterministic === undefined) delete process.env.ZUNO_DETERMINISTIC;
@@ -87,7 +95,13 @@ describe("create_position end-to-end (deterministic)", () => {
     assert.equal(outcome.result.status, "needs_confirmation");
     assert.equal(outcome.result.tool, "createPosition");
     const data = outcome.result.data as {
-      preparedAction: { id: string; kind: string; summary: { pool: { token0: { symbol: string }; token1: { symbol: string }; feeTier: number } } };
+      preparedAction: {
+        id: string;
+        kind: string;
+        summary: {
+          pool: { token0: { symbol: string }; token1: { symbol: string }; feeTier: number };
+        };
+      };
     };
     assert.equal(data.preparedAction.kind, "lp_create");
     assert.match(data.preparedAction.id, /^act_/u);
@@ -116,6 +130,7 @@ function makeCtx(s: SessionState): ExecutionContext {
     tools: TOOLS,
     planStore: createMemoryPlanStore(),
     alertStore: createMemoryAlertStore(),
+    preparedActionStore: createMemoryPreparedActionStore(),
     walletService: createTestWallet(),
   };
 }

@@ -1,11 +1,11 @@
 ---
 title: Quickstart
-description: Boot the four-agent debate mesh and run a recommendation in under a minute.
+description: See a recommendation in one minute, then connect your own wallet.
 ---
 
 ## Prerequisites
 
-- Node.js LTS
+- Node.js 20 or newer
 - pnpm 9+
 - macOS or Linux
 
@@ -25,9 +25,10 @@ The published CLI uses the hosted Zuno auth proxy for Turnkey email OTP. Users s
 For source development:
 
 ```bash
-git clone <your-fork-url> zuno
+git clone https://github.com/Meriem-BM/zuno.git
 cd zuno
 pnpm install
+pnpm demo    # sample position, no keys or wallet
 ```
 
 For source development, configure the Turnkey-backed Zuno wallet, chain, and AXL peer ids:
@@ -71,7 +72,7 @@ export ZUNO_DETERMINISTIC=false         # set "true" to bypass the LLM entirely
 ## All four agents in one command
 
 ```bash
-pnpm --filter @zuno/strategy start:agents
+pnpm agents
 ```
 
 Then in a second terminal:
@@ -151,7 +152,5 @@ in-process orchestrator that runs the same four handlers in one Node
 process. Same prompts, same deterministic tools, same transcript. The
 demo works either way.
 
-If `OPENAI_API_KEY` is also unset (or `ZUNO_DETERMINISTIC=true`), the
-recommendation falls back further to the deterministic `recommendPlan`
-math - the legacy 1.4×/0.65× candidate generator with threshold-rule
-critique.
+If `OPENAI_API_KEY` is also unset (or `ZUNO_DETERMINISTIC=true`), built-in
+rules replace the LLM for both new positions and rebalances.

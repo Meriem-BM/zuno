@@ -2,7 +2,21 @@
 
 A terminal-native copilot for Uniswap LPs.
 
-Zuno pairs a Turnkey-backed agent wallet with a four-agent debate over [Gensyn AXL](https://blog.gensyn.ai/introducing-axl/). Scout, Strategist, Critic, Arbiter, that observes a position, proposes ranges, stress-tests them, and converges on an execution-ready liquidity plan with a full transcript. Your main wallet stays separate, the Zuno wallet is the execution wallet.
+Ask it what to do with a liquidity position in plain English. Four agents (Scout, Strategist, Critic, and Arbiter) read the position, propose price ranges, stress-test them, and settle on a plan you can inspect before anything is signed. Zuno trades from its own Turnkey-backed wallet, so your main wallet stays separate.
+
+## Try it in one minute
+
+```bash
+git clone https://github.com/Meriem-BM/zuno.git && cd zuno
+pnpm install
+pnpm demo
+```
+
+`demo` runs the real agent pipeline on a made-up WETH/USDC position. It needs no API key, wallet, or network access, and it never signs anything. You see the first set of ranges get rejected, a revision, and the final recommendation.
+
+## What a session looks like
+
+An illustrative session with a wallet and an LLM key:
 
 ```
 $ zuno
@@ -42,7 +56,7 @@ LP management is a real tension between fee density and survival. A monolithic c
 
 The LLM owns reasoning. Numbers come from deterministic helpers: tick math, range checks, allocation, stress simulation, real `eth_gasPrice`, real CoinGecko volatility, fee-yield estimation. The Strategist picks proportions; it can't fabricate raw tick numbers. The Critic's floors come from the user's risk profile (`conservative | balanced | aggressive`).
 
-Each agent runs as its own process with its own ed25519 peer id. They talk over the AXL mesh; there is no central orchestrator. The CLI is just another peer.
+The agents can run in the CLI process or as separate peers on the AXL mesh, each with its own ed25519 identity. On the mesh there is no central orchestrator; the CLI is just another peer.
 
 ## What Zuno does
 
@@ -50,7 +64,7 @@ Each agent runs as its own process with its own ed25519 peer id. They talk over 
 - **Rebalance existing positions** end-to-end. `recommend what I should do with this position` runs the same debate against an existing position; `diff`, `simulate`, `approve`, `apply` follow.
 - **Real on-chain pool discovery.** `discoverPools(chainId)` enumerates `(token, token, feeTier)` combinations from the curated token registry, computes the deterministic v4 pool id, and probes `StateView.getSlot0` + `getLiquidity`. Cached at `~/.zuno/pools-{chainId}.json` with a 30-minute TTL. `refresh pools` forces a re-probe.
 - **Live debate transcript** rendered in the CLI and persisted into `risk.reasons` so `explain recommendation` can replay it.
-- **Three execution paths**: real AXL mesh first, in-process orchestrator (same handlers, single Node process) if mesh peers aren't visible, deterministic fallback if no LLM is available.
+- **Runs anywhere**: over the AXL mesh when its peers are visible, otherwise in-process with the same handlers. Built-in rules take over when there is no LLM key.
 - **Goal-extraction clarification.** Bare prompts trigger one follow-up turn (`which token and how much?`) before the debate runs.
 - **Email-OTP sign-in** with per-user Turnkey sub-org and isolated wallet; sessions persisted to `~/.zuno/session.json` (0600).
 - **Balances, allowances, network switch**, ERC20 `approve` prepared-action flow, Uniswap Trading API-backed standalone swaps with onchain v4 quote fallback.
@@ -89,34 +103,25 @@ Tools are organized by action category. Read actions hit chain or local state; p
 | **review**  | `showPlanDiff`, `simulatePlan`, `explainRecommendation`                                                                                                                                                                            |
 | **execute** | `approveToken`, `swapTokens`, `approvePlan`, `applyPlan`, `switchNetwork`, `monitorWallet`                                                                                                                                         |
 
-## Run locally
+## Run from source
+
+Needs Node 20 or newer and pnpm 9.
 
 ```bash
+git clone https://github.com/Meriem-BM/zuno.git
+cd zuno
 pnpm install
-cp .env.example .env
-
-# Bootstrap 5 Gensyn AXL nodes (cli + 4 agents) and print the peer ids
-bash tooling/axl-bootstrap.sh    # paste the env block into .env
-
-# Run each AXL node in its own terminal
-./node -config tooling/axl/cli-config.json
-./node -config tooling/axl/scout-config.json
-./node -config tooling/axl/strategist-config.json
-./node -config tooling/axl/critic-config.json
-./node -config tooling/axl/arbiter-config.json
-
-# All four agents in one process (dev convenience)
-pnpm --filter @zuno/strategy start:agents
-
-#   ...or one terminal per agent:
-#   pnpm --filter @zuno/strategy start:scout
-#   pnpm --filter @zuno/strategy start:strategist
-#   pnpm --filter @zuno/strategy start:critic
-#   pnpm --filter @zuno/strategy start:arbiter
-
-pnpm dev                         # web :3030, docs :3040
-pnpm cli                         # interactive shell
+pnpm demo        # sample position, no keys or wallet
 ```
+
+To use your own positions, add settings and open the shell:
+
+```bash
+cp .env.example .env    # blanks use the defaults
+pnpm cli
+```
+
+Wallet sign-in from source needs either your own `TURNKEY_*` credentials or a `ZUNO_AUTH_PROXY_URL` in `.env`. The npm package has the hosted proxy built in.
 
 Inside the shell:
 
@@ -139,11 +144,35 @@ show alerts
 
 Plans persist to `~/.zuno/plans/<planId>.json` so follow-ups (`show me the diff`, `simulate it`, `explain recommendation`) survive across sessions. Apply blocks until the user approves and the policy check accepts the deterministic transaction; signing then routes through Turnkey.
 
-## Without the mesh
+## Running the agents over the AXL mesh
 
-If the four agent peers aren't visible on AXL, the CLI falls back to an in-process orchestrator that runs the same four handlers in one Node process. Same prompts, same deterministic tools, same transcript; only the transport changes.
+You do not need this to use Zuno. By default all four agents run inside the CLI process. To run them as separate peers over [Gensyn AXL](https://github.com/gensyn-ai/axl):
 
-If `OPENAI_API_KEY` is also unset (or `ZUNO_DETERMINISTIC=true`), the rebalance flow falls back further to deterministic `recommendPlan` math (fixed multipliers, threshold-rule critique). The demo still works offline; the debate just doesn't.
+```bash
+bash tooling/axl-bootstrap.sh    # writes 5 node configs and prints peer ids for .env
+
+# one AXL node per terminal
+./node -config tooling/axl/cli-config.json
+./node -config tooling/axl/scout-config.json
+./node -config tooling/axl/strategist-config.json
+./node -config tooling/axl/critic-config.json
+./node -config tooling/axl/arbiter-config.json
+
+pnpm agents                      # all four agents in one process
+```
+
+When all four peers are visible, the CLI uses the mesh. Otherwise it runs the same handlers in-process.
+
+Without `OPENAI_API_KEY`, or with `ZUNO_DETERMINISTIC=true`, built-in rules replace the LLM. Recommendations and new positions still work, with less nuanced reasoning.
+
+## Safety
+
+- Nothing is signed until you type `approve it` and then `apply it`.
+- An approval covers one action and one attempt. Preparing something new, or a failed attempt, clears it.
+- Swaps, token approvals, and new positions expire after 5 to 10 minutes, and only the wallet they were prepared for can sign them.
+- Calldata is built from deterministic math. The LLM never produces ticks, amounts, or transactions.
+
+Zuno has not been audited. Use a testnet, or an amount you can afford to lose. The gas check compares the cost of gas with the fees your own position is likely to earn. That fee figure is a cautious estimate from the last 24 hours of price movement, not a forecast.
 
 ## Sign-in
 
@@ -165,3 +194,16 @@ zuno
 The CLI prints a non-blocking startup notice for missing optional env. Wallet sign-in uses the hosted auth proxy baked into the published bundle; self-hosters can set `ZUNO_AUTH_PROXY_URL` or local Turnkey parent credentials.
 
 See [`.env.example`](./.env.example). Supported chains are mainnet, optimism, base, arbitrum, sepolia, base sepolia, arbitrum sepolia, and unichain sepolia. RPC URLs are optional but strongly recommended to avoid public RPC limits. The intent fallback supports `openai` and `groq`; deterministic rules run first either way. Standalone swaps use the Uniswap Trading API and require `ZUNO_UNISWAP_TRADING_API_KEY`. The agent debate requires `OPENAI_API_KEY`; tune the model with `ZUNO_AGENT_MODEL`, the round cap with `ZUNO_MAX_DEBATE_ROUNDS`, and the user's risk profile with `ZUNO_RISK_PROFILE`.
+
+## Development
+
+```bash
+pnpm check       # formatting, lint, types, and tests
+pnpm build       # CLI bundle and website
+```
+
+[`AGENT.md`](./AGENT.md) covers the architecture and conventions. The code layout is in [`packages/README.md`](./packages/README.md).
+
+## License
+
+[MIT](./LICENSE)

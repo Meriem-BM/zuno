@@ -4,7 +4,7 @@ import type { z } from "zod";
 
 let cachedClient: OpenAI | null = null;
 
-export function getOpenAi(): OpenAI | null {
+function getOpenAi(): OpenAI | null {
   if (cachedClient) return cachedClient;
   const apiKey = process.env.OPENAI_API_KEY?.trim();
   if (!apiKey) return null;

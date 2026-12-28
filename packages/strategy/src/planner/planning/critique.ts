@@ -1,11 +1,16 @@
 import type { PlanCandidate, PositionSnapshot, RiskNote } from "@zuno/core";
+import { GAS_YIELD_CEILING } from "../../agents/shared/lib/constants.js";
+import { rebalanceCostUsd } from "../../agents/shared/lib/gas.js";
 import {
-  ETH_PRICE_USD_FALLBACK,
-  REBALANCE_GAS_UNITS,
-} from "../../agents/shared/lib/constants.js";
+  describeGasCost,
+  estimateCandidateFees,
+  gasYieldRatio,
+} from "../../agents/shared/lib/yield.js";
+import { ethPriceUsd } from "../risk/prices.js";
 import type { RiskContext } from "./risk-context.js";
 
 const MIN_BUFFER_HOURS = 36;
+const MAX_GAS_RATIO = GAS_YIELD_CEILING.balanced;
 
 export interface CritiqueResult {
   recommended: PlanCandidate;
@@ -27,7 +32,7 @@ export function critiqueWithContext(
 ): CritiqueResult {
   if (candidates.length === 0) throw new Error("no candidates to critique");
 
-  const ranked = candidates.map((c) => assessCandidate(c, context));
+  const ranked = candidates.map((c) => assessCandidate(c, snapshot, context));
   const sorted = [...ranked].sort(compareCandidates);
 
   const winner = sorted[0]!;
@@ -44,6 +49,7 @@ export function critiqueWithContext(
 
 function compareCandidates(a: RankedCandidate, b: RankedCandidate): number {
   if (Math.abs(a.bufferHours - b.bufferHours) > 12) return b.bufferHours - a.bufferHours;
+  if (a.gasFeeRatio === b.gasFeeRatio) return 0; // also covers Infinity on both sides
   return a.gasFeeRatio - b.gasFeeRatio;
 }
 
@@ -56,7 +62,7 @@ function buildRiskNote(
     ? "approve_with_caution"
     : winner.bufferHours < MIN_BUFFER_HOURS / 2
       ? "reject"
-      : winner.bufferHours < MIN_BUFFER_HOURS
+      : winner.bufferHours < MIN_BUFFER_HOURS || winner.gasFeeRatio > MAX_GAS_RATIO
         ? "approve_with_caution"
         : "approve";
 
@@ -73,7 +79,7 @@ function buildRiskNote(
     outOfRange
       ? `position is out of range; rebalance restores active liquidity at ~${context.gasGwei.toFixed(2)} gwei`
       : `position is in range; review balances buffer vs fee density at ${context.realizedVolBps}bps realized 24h vol`,
-    `selected ${winner.candidate.kind}: ~${Math.round(winner.bufferHours)}h buffer at recent vol; gas/24h-yield ratio ${winner.gasFeeRatio.toFixed(2)}x`,
+    `selected ${winner.candidate.kind}: ~${Math.round(winner.bufferHours)}h buffer at recent vol; ${describeGasCost(winner.gasFeeRatio, MAX_GAS_RATIO)}`,
   ];
   if (winner.bufferHours < MIN_BUFFER_HOURS && !outOfRange) {
     reasons.push(
@@ -84,11 +90,19 @@ function buildRiskNote(
   return { verdict, confidence, reasons };
 }
 
-function assessCandidate(candidate: PlanCandidate, context: RiskContext): RankedCandidate {
+function assessCandidate(
+  candidate: PlanCandidate,
+  snapshot: PositionSnapshot,
+  context: RiskContext,
+): RankedCandidate {
   const width = candidate.tickUpper - candidate.tickLower;
   const bufferHours = (width / Math.max(context.tickTravel24h, 1)) * 24;
-  const gasCostUsd = ((REBALANCE_GAS_UNITS * context.gasGwei) / 1e9) * ETH_PRICE_USD_FALLBACK;
-  const gasFeeRatio = gasCostUsd / Math.max(context.feeYield24hUsd, 0.01);
+  const { pool } = snapshot.position;
+  const fees = estimateCandidateFees(candidate, pool, context.tickTravel24h);
+  const gasFeeRatio = gasYieldRatio(
+    rebalanceCostUsd(context.gasGwei, ethPriceUsd(pool)),
+    fees.feeYield24hUsd,
+  );
   return { candidate, bufferHours, gasFeeRatio };
 }
 

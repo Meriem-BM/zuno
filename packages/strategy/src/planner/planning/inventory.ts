@@ -1,4 +1,5 @@
-import type { Pool, PositionSnapshot } from "@zuno/core";
+import type { Pool, PositionSnapshot, Token } from "@zuno/core";
+import { formatUnits } from "viem";
 
 const ZERO = 0n;
 
@@ -111,9 +112,16 @@ function prepActionForShortfall(
   if (shortfall0 <= ZERO && shortfall1 <= ZERO) return undefined;
   const { token0, token1 } = snapshot.position.pool;
   const missing: string[] = [];
-  if (shortfall0 > ZERO) missing.push(`${shortfall0.toString()} ${token0.symbol}`);
-  if (shortfall1 > ZERO) missing.push(`${shortfall1.toString()} ${token1.symbol}`);
+  if (shortfall0 > ZERO) missing.push(formatShortfall(shortfall0, token0));
+  if (shortfall1 > ZERO) missing.push(formatShortfall(shortfall1, token1));
   return `Prep needed before execution: acquire ${missing.join(" and ")} for the target range.`;
+}
+
+// Rounds up to 6 decimals so the user never acquires slightly too little.
+function formatShortfall(amount: bigint, token: Token): string {
+  const step = 10n ** BigInt(Math.max(0, token.decimals - 6));
+  const rounded = ((amount + step - 1n) / step) * step;
+  return `${formatUnits(rounded, token.decimals)} ${token.symbol}`;
 }
 
 function addAtomic(a: string, b: string): bigint {

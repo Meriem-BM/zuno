@@ -12,6 +12,7 @@ export const HELP_LINES: ReadonlyArray<string> = [
   "show my balances",
   "what network am I on   ·   switch to arbitrum or sepolia",
   "show my allowances",
+  "create a position with 0.05 ETH passively",
   "inspect my positions",
   "inspect position 42",
   "are any positions out of range",
@@ -20,7 +21,7 @@ export const HELP_LINES: ReadonlyArray<string> = [
   "approve it   ·   apply it",
   "swap 1 ETH to USDC   ·   approve it   ·   apply it",
   "show alerts",
-  "agent status   ·   show peers   ·   show logs",
+  "agent status   ·   show peers",
 ];
 
 export const WALLET_INTENTS: ReadonlySet<IntentKind> = new Set<IntentKind>([
@@ -48,4 +49,5 @@ export const WALLET_INTENTS: ReadonlySet<IntentKind> = new Set<IntentKind>([
   "approve_plan",
   "apply_plan",
   "monitor_wallet",
+  "create_position",
 ]);

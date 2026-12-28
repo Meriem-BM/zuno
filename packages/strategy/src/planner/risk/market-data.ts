@@ -1,4 +1,5 @@
 import type { Pool } from "@zuno/core";
+import { isStablecoin } from "./prices.js";
 
 const COINGECKO_BASE = "https://api.coingecko.com/api/v3";
 const CACHE_TTL_MS = 5 * 60 * 1000;
@@ -34,8 +35,6 @@ const SYMBOL_TO_COINGECKO_ID: Record<string, string> = {
   ldo: "lido-dao",
 };
 
-const STABLECOINS = new Set(["usdc", "usdt", "dai", "frax", "lusd", "tusd", "usde"]);
-
 export async function fetchCachedMarketSeries(
   pool: Pool,
   options: MarketDataOptions,
@@ -66,8 +65,8 @@ function coinGeckoIdForPool(pool: Pool): string | null {
 function pickSubjectSymbol(pool: Pool): string | null {
   const t0 = pool.token0.symbol.toLowerCase();
   const t1 = pool.token1.symbol.toLowerCase();
-  if (!STABLECOINS.has(t0)) return t0;
-  if (!STABLECOINS.has(t1)) return t1;
+  if (!isStablecoin(t0)) return t0;
+  if (!isStablecoin(t1)) return t1;
   return null;
 }
 

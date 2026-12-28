@@ -1,11 +1,11 @@
 type Color = "scout" | "strategist" | "critic" | "arbiter" | "monitor" | "axl" | "muted";
 
 const PALETTE: Record<Color, string> = {
-  scout: "\x1b[36m",      // cyan
+  scout: "\x1b[36m", // cyan
   strategist: "\x1b[33m", // yellow
-  critic: "\x1b[31m",     // red
-  arbiter: "\x1b[35m",    // magenta
-  monitor: "\x1b[32m",    // green
+  critic: "\x1b[31m", // red
+  arbiter: "\x1b[35m", // magenta
+  monitor: "\x1b[32m", // green
   axl: "\x1b[35m",
   muted: "\x1b[90m",
 };

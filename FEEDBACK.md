@@ -6,6 +6,7 @@ position rebalanced into the right token ratio before the mint. Both run
 from a backend Turnkey-signed agent wallet, no browser.
 
 ## What worked
+
 - The `/check_approval -> /quote -> /swap` sequence is straightforward
   once you know the response shapes. The state machine maps cleanly to a
   CLI approve/review loop.
@@ -16,6 +17,7 @@ from a backend Turnkey-signed agent wallet, no browser.
   context. For an agent that signs server-side, that matters.
 
 ## What was friction
+
 - **Response shapes are deeper than the quickstarts imply.** The
   `quote.swap.transaction` shape (and the `permitData` block when Permit2
   is enabled) only appears in the reference pages, not in the high-level
@@ -34,6 +36,7 @@ from a backend Turnkey-signed agent wallet, no browser.
   in our shape.
 
 ## What we would want
+
 - **One copy-paste backend example.** A single page that runs
   `check_approval -> quote -> swap -> send` against a Node EOA, with both
   the Permit2 and the `x-permit2-enabled: false` paths shown side by
@@ -50,6 +53,7 @@ from a backend Turnkey-signed agent wallet, no browser.
   the reference per chain.
 
 ## What is missing
+
 - **No "mint position" primitive in the same surface.** The Trading API
   covers swaps cleanly, but an LP-management app like Zuno spends most
   of its time minting and rebalancing positions, not just swapping.

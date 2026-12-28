@@ -81,7 +81,7 @@ export function scoutCreateUserMessage({
   lines.push("Surveyed pools (on-chain probe of v4 PoolManager):");
   for (const sp of surveyedPools) {
     lines.push(
-      `  ${sp.pool.token0.symbol}/${sp.pool.token1.symbol} ${(sp.pool.feeTier / 10_000).toFixed(2)}%  vol=${sp.realizedVolBps}bps  travel=${sp.tickTravel24h}t/24h  yield=$${sp.feeYield24hUsd.toFixed(2)}/d  regime=${sp.regime}`,
+      `  ${sp.pool.token0.symbol}/${sp.pool.token1.symbol} ${(sp.pool.feeTier / 10_000).toFixed(2)}%  vol=${sp.realizedVolBps}bps  travel=${sp.tickTravel24h}t/24h  user_fees=$${sp.feeYield24hUsd.toFixed(2)}/d  regime=${sp.regime}`,
     );
   }
   lines.push("");

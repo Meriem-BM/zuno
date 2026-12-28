@@ -12,7 +12,9 @@ export function Nav() {
       <div className="mx-auto flex w-full max-w-6xl items-center justify-between px-8 py-5">
         <a href="/" className="flex items-center gap-2.5">
           <span className="block h-[7px] w-[7px] rounded-full bg-pink axl-pulse" />
-          <span className="font-mono font-semibold text-[15px] tracking-[-0.02em] text-fg">zuno</span>
+          <span className="font-mono font-semibold text-[15px] tracking-[-0.02em] text-fg">
+            zuno
+          </span>
         </a>
         <div className="hidden gap-9 font-jetbrains text-[12px] text-muted sm:flex">
           <a href="#capabilities" className="link-sweep transition hover:text-fg">

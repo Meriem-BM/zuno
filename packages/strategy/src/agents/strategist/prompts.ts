@@ -40,7 +40,7 @@ export function strategistInitialUserMessage({ context }: InitialInput): string 
     `Realized vol (24h): ${context.realizedVolBps} bps`,
     `Tick travel (24h): ${context.tickTravel24h} ticks`,
     `Gas: ${context.gasGwei.toFixed(2)} gwei`,
-    `Estimated 24h fee yield (current range): $${context.feeYield24hUsd.toFixed(2)}`,
+    `Estimated 24h fees for this position (current range): $${context.feeYield24hUsd.toFixed(2)}`,
     "",
     "Propose 2-5 candidates. Be specific in the rationale.",
   ].join("\n");
@@ -136,7 +136,7 @@ export function strategistCreateInitialUserMessage({ context }: CreateInitialInp
   lines.push("Surveyed pools:");
   context.surveyedPools.forEach((sp, i) => {
     lines.push(
-      `  [${i}] ${sp.pool.token0.symbol}/${sp.pool.token1.symbol} ${(sp.pool.feeTier / 10_000).toFixed(2)}%  vol=${sp.realizedVolBps}bps  travel=${sp.tickTravel24h}t/24h  yield=$${sp.feeYield24hUsd.toFixed(2)}/d  regime=${sp.regime}  L=${sp.pool.liquidity}`,
+      `  [${i}] ${sp.pool.token0.symbol}/${sp.pool.token1.symbol} ${(sp.pool.feeTier / 10_000).toFixed(2)}%  vol=${sp.realizedVolBps}bps  travel=${sp.tickTravel24h}t/24h  user_fees=$${sp.feeYield24hUsd.toFixed(2)}/d  regime=${sp.regime}  L=${sp.pool.liquidity}`,
     );
   });
   lines.push("");

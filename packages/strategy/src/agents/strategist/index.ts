@@ -110,9 +110,7 @@ async function proposeCreate(
       priorProposal,
     });
     await sendProposal(requestId, round, proposal, context.riskProfile);
-    log(
-      `forwarded → critic (create)  round=${round}  candidates=${proposal.candidates.length}`,
-    );
+    log(`forwarded → critic (create)  round=${round}  candidates=${proposal.candidates.length}`);
   } catch (err) {
     await failFlow(requestId, err);
   }

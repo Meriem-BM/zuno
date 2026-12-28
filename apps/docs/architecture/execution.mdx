@@ -38,7 +38,7 @@ sequenceDiagram
   participant chain
 
   cli->>runtime: applyPlan
-  runtime->>runtime: check approvalState === "approved"
+  runtime->>runtime: check approvedActionId === planId
   runtime->>execution: prepareApply(plan, agentWalletAddress)
   execution->>execution: simulatePlan (eth_call preflight)
   execution->>execution: buildExecutionTransaction (deterministic calldata)
@@ -65,13 +65,16 @@ Turnkey sees the request.
 ### 1. Approval state
 
 ```ts
-if (ctx.session.approvalState !== "approved") {
-  return err("applyPlan", "APPROVAL_REQUIRED", 'Approve the plan first.');
+if (ctx.session.approvedActionId !== planId) {
+  return err("applyPlan", "APPROVAL_REQUIRED", `Approve ${planId} first with "approve it".`);
 }
 ```
 
 The plan must be explicitly approved by the user via `approve it`. This
-is a state flag on the session; no signing happens at approval time.
+records the action id on the session; no signing happens at approval time.
+Preparing a new action or attempting to apply clears it, so one approval
+allows one attempt. Swaps, token approvals, and new positions are also
+rejected if they expired, were already submitted, or belong to another wallet.
 
 ### 2. Deterministic transaction build
 
@@ -164,7 +167,7 @@ signing key, ever.
 | Even Turnkey's parent org can't move funds | Sub-organization architecture |
 | Session leak has limited blast radius | 1-hour TTL, mode `0600` on `~/.zuno/session.json` |
 | LLM hallucinations cannot produce a transaction | Calldata built deterministically by `buildRebalanceCalldata` |
-| No transaction without explicit user approval | `approvalState === "approved"` is required |
+| No transaction without explicit user approval | `approvedActionId` must match the action being applied |
 | Plan cannot target an arbitrary contract | Allowlist: `transaction.to === POSITION_MANAGER_BY_CHAIN[chainId]` |
 | Plan cannot transfer native ETH | Policy rejects any `transaction.value > 0` |
 | Plan cannot run if simulation reverts | `simulation.onchainStatus === "failed"` blocks apply |

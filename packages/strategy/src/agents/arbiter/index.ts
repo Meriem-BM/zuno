@@ -1,10 +1,4 @@
-import type {
-  AxlEnvelope,
-  Deadlock,
-  FlowFailed,
-  FlowStart,
-  PlanReady,
-} from "@zuno/core";
+import type { AxlEnvelope, Deadlock, FlowFailed, FlowStart, PlanReady } from "@zuno/core";
 import { AxlClient } from "../../axl/index.js";
 import { makeLogger } from "../shared/log.js";
 import { axlThoughtChannel } from "../shared/transcript.js";
@@ -65,7 +59,9 @@ await client.listen(async (env) => {
       ts: Date.now(),
     };
     await client.send(out);
-    log(`plan_ready → cli  plan=${ready.plan.id}  decidedBy=arbiter  kind=${ready.plan.kind ?? "rebalance"}`);
+    log(
+      `plan_ready → cli  plan=${ready.plan.id}  decidedBy=arbiter  kind=${ready.plan.kind ?? "rebalance"}`,
+    );
   } catch (err) {
     const failure: FlowFailed = {
       stage: "arbiter",

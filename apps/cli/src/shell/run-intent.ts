@@ -63,10 +63,6 @@ export async function executeParsed(
   return { intent, result: outcome.result, session: outcome.session };
 }
 
-export function isShellLevelIntent(intent: Intent): boolean {
-  return SHELL_LEVEL_INTENTS.has(intent.intent);
-}
-
 export function pendingFromIntent(intent: Intent): PendingClarification | null {
   if (intent.intent !== "needs_clarification" || !intent.pendingIntent || !intent.pendingField) {
     return null;

@@ -31,7 +31,6 @@ function mergeContext(snapshot: PositionSnapshot, vol: VolMeasurement): RiskCont
     realizedVolBps: vol.realizedVolBps,
     tickTravel24h: vol.tickTravel24h,
     gasGwei: fallback.gasGwei,
-    feeYield24hUsd: fallback.feeYield24hUsd,
     source: vol.source,
   };
 }

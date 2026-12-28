@@ -8,6 +8,8 @@ export interface SessionState {
   lastPlanId: string | null;
   lastActionId: string | null;
   lastIntent: string | null;
+  // The one action the user approved. Applying anything else needs a new approval.
+  approvedActionId: string | null;
   approvalState: ApprovalState | null;
   executionState: ExecutionState | null;
 }
@@ -26,6 +28,7 @@ const empty = (): SessionState => ({
   lastPlanId: null,
   lastActionId: null,
   lastIntent: null,
+  approvedActionId: null,
   approvalState: "idle",
   executionState: "idle",
 });

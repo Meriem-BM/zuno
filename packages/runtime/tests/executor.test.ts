@@ -27,6 +27,7 @@ const emptySession: SessionState = {
   lastPlanId: null,
   lastActionId: null,
   lastIntent: null,
+  approvedActionId: null,
   approvalState: "idle",
   executionState: "idle",
 };
@@ -150,6 +151,7 @@ describe("executor plan approval and execution", () => {
           agentWalletAddress: agentWallet,
           chainId: 8453,
           lastPlanId: plan.id,
+          approvedActionId: plan.id,
           approvalState: "approved",
         }),
         planStore: createMemoryPlanStore([plan]),
@@ -172,6 +174,7 @@ describe("executor plan approval and execution", () => {
           agentWalletAddress: agentWallet,
           chainId: 8453,
           lastPlanId: plan.id,
+          approvedActionId: plan.id,
           approvalState: "approved",
         }),
         planStore: createMemoryPlanStore([plan]),
@@ -196,6 +199,7 @@ describe("executor plan approval and execution", () => {
           agentWalletAddress: agentWallet,
           chainId: 8453,
           lastPlanId: plan.id,
+          approvedActionId: plan.id,
           approvalState: "approved",
         }),
         planStore: createMemoryPlanStore([plan]),
@@ -207,6 +211,25 @@ describe("executor plan approval and execution", () => {
     assert.equal(outcome.result.status, "error");
     assert.equal(outcome.result.errorCode, "TURNKEY_SIGNING_FAILED");
     assert.equal(outcome.session.executionState, "failed");
+  });
+});
+
+describe("executor agent status", () => {
+  it("reports in-process agents when no AXL mesh is set up", async () => {
+    const saved = process.env.ZUNO_AXL_CLI_PEER_ID;
+    delete process.env.ZUNO_AXL_CLI_PEER_ID;
+    try {
+      const status = await executeIntent(intent("agent_status"), ctx());
+      const peers = await executeIntent(intent("show_peers"), ctx());
+
+      assert.equal(status.result.status, "success");
+      assert.deepEqual((status.result.data as { critic: unknown }).critic, {
+        status: "ready (in-process)",
+      });
+      assert.equal(peers.result.status, "success");
+    } finally {
+      if (saved !== undefined) process.env.ZUNO_AXL_CLI_PEER_ID = saved;
+    }
   });
 });
 
